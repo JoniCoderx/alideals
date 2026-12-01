@@ -107,7 +107,7 @@ export function sitemapXml(origin) {
     <xhtml:link rel="alternate" hreflang="he" href="${origin}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${origin}/?lang=en"/>
   </url>
-${['/daily', '/top', '/אות', ...HE_LETTERS.map((l) => `/אות/${l}`)].map((p) => `  <url><loc>${origin}${encodeURI(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${['/ארץ-עיר-בלי-הורדה', '/daily', '/top', '/אות', ...HE_LETTERS.map((l) => `/אות/${l}`)].map((p) => `  <url><loc>${origin}${encodeURI(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 }
@@ -171,4 +171,59 @@ export function lettersIndex(origin) {
 <h1>מילים לפי אות לארץ עיר</h1><p class="muted">בחרו אות וקבלו מדינות, ערים, בעלי חיים, צמחים, חפצים, מקצועות ושמות שמתחילים בה.</p>
 <div class="letters big-letters">${HE_LETTERS.map((l) => `<a class="lt on" href="${encodeURI(letterPath(l))}">${l}</a>`).join('')}</div>
 <a class="btn primary xl lp-cta" href="/">🎲 בואו לשחק ארץ עיר אונליין</a></main></body></html>`;
+}
+
+// ---------- דף נחיתה: "ארץ עיר בלי הורדה" ----------
+export const NO_DL_PATH = '/ארץ-עיר-בלי-הורדה';
+export function noDownloadPage(origin) {
+  const url = origin + encodeURI(NO_DL_PATH);
+  const title = 'ארץ עיר בלי הורדה – משחקים ישר מהדפדפן, עם חברים, בחינם';
+  const desc = 'רוצים לשחק ארץ עיר עכשיו, בלי להתקין אפליקציה? פותחים חדר בדפדפן, שולחים קישור בוואטסאפ, והחברים בפנים תוך שנייה – מאייפון, אנדרואיד או מחשב. עד 16 שחקנים, בחינם.';
+  const faq = [
+    ['צריך להוריד אפליקציה כדי לשחק ארץ עיר אונליין?', 'לא. המשחק רץ ישר בדפדפן – בכרום, בספארי או בכל דפדפן אחר – באייפון, באנדרואיד ובמחשב. לוחצים על הקישור, כותבים שם ומשחקים.'],
+    ['איך מצטרפים חברים בלי אפליקציה?', 'מי שפותח חדר שולח קישור בוואטסאפ (יש כפתור מוכן). כל מי שלוחץ על הקישור נכנס ישר לאותו חדר, בלי להתקין כלום ובלי להירשם.'],
+    ['זה עובד גם באייפון?', 'כן. המשחק נבדק באייפון, באנדרואיד ובמחשב. אפשר גם להוסיף אותו למסך הבית, ואז הוא נפתח כמו אפליקציה.'],
+    ['כמה חברים יכולים לשחק ביחד?', 'עד 16 שחקנים בחדר אחד. אפשר גם לשחק לבד באתגר היומי.'],
+    ['זה עולה כסף?', 'לא. המשחק בחינם, בלי הרשמה ובלי פרסומות באמצע משחק.'],
+  ];
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ארץ עיר אונליין', item: origin + '/' }, { '@type': 'ListItem', position: 2, name: 'ארץ עיר בלי הורדה', item: url }] },
+    { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ] };
+  const row = (what, app, us) => `<tr><th>${what}</th><td>${app}</td><td class="win">${us}</td></tr>`;
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${origin}/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>
+<body class="letter-page"><main class="lp">
+<nav class="crumbs"><a href="/">ארץ עיר אונליין</a> › ארץ עיר בלי הורדה</nav>
+<h1 class="nd-h1">ארץ עיר בלי הורדה: לוחצים על קישור ומשחקים</h1>
+<p class="nd-lead">לא צריך להוריד אפליקציה, לפנות מקום בטלפון או לחכות שכל החברים יתקינו. ארץ עיר אונליין רץ ישר בדפדפן: פותחים חדר, שולחים קישור בוואטסאפ, והחברים בפנים תוך שנייה.</p>
+<a class="btn primary xl lp-cta" href="/">🎲 פתיחת חדר – עכשיו, בלי להוריד כלום</a>
+<section class="card"><h2>3 צעדים, 10 שניות</h2><ol class="seo-steps">
+<li><b>כותבים שם</b> ולוחצים "פתיחת חדר חדש".</li>
+<li><b>שולחים קישור</b> לחברים בוואטסאפ – יש כפתור מוכן.</li>
+<li><b>משחקים.</b> מי שלוחץ על הקישור נכנס ישר לחדר, מכל טלפון ומחשב.</li></ol></section>
+<section class="card"><h2>אפליקציה להורדה מול משחק בדפדפן</h2>
+<div class="grid-wrap"><table class="agrid nd-table"><thead><tr><th></th><th>אפליקציה להורדה</th><th>ארץ עיר אונליין</th></tr></thead><tbody>
+${row('להתחיל לשחק', 'חנות אפליקציות, הורדה, התקנה', '✓ לוחצים על קישור')}
+${row('חברים מצטרפים', 'כל אחד צריך להתקין', '✓ קישור בוואטסאפ')}
+${row('מקום בטלפון', 'תופס מקום', '✓ אפס')}
+${row('הרשמה', 'לפעמים חובה', '✓ אין')}
+${row('שחקנים בחדר', 'משתנה', '✓ עד 16')}
+${row('עובד במחשב', 'לא תמיד', '✓ כן')}
+</tbody></table></div></section>
+<section class="card"><h2>מה מקבלים</h2><div class="seo-grid">
+<div><h3>⏱️ טיימר ועצור!</h3><p>טיימר אחד לכולם, ומי שמילא הכול עוצר לכולם.</p></div>
+<div><h3>✓ בדיקת תשובות</h3><p>כל תשובה נבדקת מול מילון, עם הצעה לתיקון טעויות כתיב.</p></div>
+<div><h3>🎯 האתגר היומי</h3><p>אות אחת לכל הארץ, 90 שניות, טבלת מובילים יומית.</p></div>
+<div><h3>🏆 שחקני השבוע</h3><p>צוברים נקודות מכל משחק עם חברים ומטפסים בטבלה.</p></div>
+</div></section>
+<section class="card"><h2>שאלות נפוצות</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+<a class="btn primary xl lp-cta" href="/">🎲 בואו לשחק – בלי הורדה, בחינם</a>
+<p class="center muted small"><a href="/daily">האתגר היומי</a> · <a href="/top">שחקני השבוע</a> · <a href="${encodeURI('/אות')}">מילים לפי אות</a></p>
+</main></body></html>`;
 }

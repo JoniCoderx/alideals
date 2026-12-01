@@ -2,7 +2,7 @@
 // ה-DO מריץ את אותו מנוע חדר (room.mjs) כמו שרת ה-Node, עם אותו פרוטוקול (SSE + POST).
 
 import { Room, cleanName, metaPayload } from './room.mjs';
-import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS } from './seo.mjs';
+import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS, noDownloadPage, NO_DL_PATH } from './seo.mjs';
 import { Stats, statsApi } from './stats.mjs';
 
 const json = (status, data) => new Response(JSON.stringify(data), {
@@ -59,6 +59,7 @@ export default {
 
     { let dp = p; try { dp = decodeURIComponent(p) } catch {} dp = dp.replace(/\/$/, '');
       if (dp === '/אות') return html200(lettersIndex(url.origin));
+      if (dp === NO_DL_PATH) return html200(noDownloadPage(url.origin));
       const lm = dp.match(/^\/אות\/(.)$/);
       if (lm && HE_LETTERS.includes(lm[1])) return html200(letterPage(lm[1], url.origin)); }
     if (p === '/robots.txt') return text(robotsTxt(url.origin), 'text/plain; charset=utf-8');

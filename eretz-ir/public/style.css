@@ -570,3 +570,11 @@ html[lang="en"] .seo-he, html[lang="he"] .seo-en { display: none; }
 .daily-res .ans-row { grid-template-columns: minmax(0, 72px) 1fr auto; }
 .daily-res .ans-row .what { overflow-wrap: normal; }
 .quick-tile b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-h1 { font-size: 2rem; letter-spacing: -.03em; margin: 6px 0 10px; }
+.nd-lead { font-size: 1.08rem; color: var(--ink-2); margin: 0 0 6px; }
+.nd-table td.win { color: var(--ok); font-weight: 700; }
+.nd-table td, .nd-table th { white-space: normal; }
+.inline-link { font-weight: 700; color: var(--brand); text-underline-offset: 3px; }
+.nd-table { table-layout: fixed; font-size: .86rem; }
+.nd-table th:first-child { width: 28%; }
+.nd-table th, .nd-table td { padding: 8px 6px; overflow-wrap: anywhere; }

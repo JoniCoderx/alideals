@@ -7,7 +7,7 @@ import { randomInt } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Room, cleanName, metaPayload } from './room.mjs';
-import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS } from './seo.mjs';
+import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS, noDownloadPage, NO_DL_PATH } from './seo.mjs';
 import fsSync from 'node:fs';
 import { Stats, statsApi, memoryStore } from './stats.mjs';
 
@@ -45,6 +45,7 @@ async function serveStatic(req, res, url) {
   const pathname = url.pathname;
   const origin = originOf(req);
   { let dp = pathname; try { dp = decodeURIComponent(pathname) } catch {} dp = dp.replace(/\/$/, '');
+    if (dp === NO_DL_PATH) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(noDownloadPage(origin)); }
     const lm = dp.match(/^\/אות\/(.)$/);
     if (dp === '/אות' || (lm && HE_LETTERS.includes(lm[1]))) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(dp === '/אות' ? lettersIndex(origin) : letterPage(lm[1], origin)); } }
   if (pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(robotsTxt(origin)); }
