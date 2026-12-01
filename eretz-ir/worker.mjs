@@ -2,7 +2,7 @@
 // ה-DO מריץ את אותו מנוע חדר (room.mjs) כמו שרת ה-Node, עם אותו פרוטוקול (SSE + POST).
 
 import { Room, cleanName, metaPayload } from './room.mjs';
-import { renderIndex, robotsTxt, sitemapXml } from './seo.mjs';
+import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS } from './seo.mjs';
 
 const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -14,6 +14,7 @@ function randomCode() {
   return String(1000 + (a[0] % 9000));
 }
 
+const html200 = (body) => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 const text = (body, type) => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' } });
 const roomStub = (env, code) => env.ROOMS.get(env.ROOMS.idFromName(code));
 
@@ -50,6 +51,10 @@ export default {
 
     if (p.startsWith('/api/')) return json(404, { error: 'not_found' });
 
+    { let dp = p; try { dp = decodeURIComponent(p) } catch {} dp = dp.replace(/\/$/, '');
+      if (dp === '/אות') return html200(lettersIndex(url.origin));
+      const lm = dp.match(/^\/אות\/(.)$/);
+      if (lm && HE_LETTERS.includes(lm[1])) return html200(letterPage(lm[1], url.origin)); }
     if (p === '/robots.txt') return text(robotsTxt(url.origin), 'text/plain; charset=utf-8');
     if (p === '/sitemap.xml') return text(sitemapXml(url.origin), 'application/xml; charset=utf-8');
 

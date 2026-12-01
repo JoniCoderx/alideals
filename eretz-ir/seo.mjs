@@ -1,3 +1,4 @@
+import { DICT } from './public/dict-data.mjs';
 // התאמת index.html לכל בקשה: כתובות מלאות (canonical / og:url / og:image) לפי הדומיין שבו האתר רץ,
 // גרסה באנגלית ל-?lang=en, ותצוגה מקדימה אישית לקישור חדר (/1234) – "יוני מזמין/ה אותך לשחק".
 // משותף לשרת Node ול-Cloudflare Worker.
@@ -90,6 +91,68 @@ export function sitemapXml(origin) {
     <xhtml:link rel="alternate" hreflang="he" href="${origin}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${origin}/?lang=en"/>
   </url>
+${['/אות', ...HE_LETTERS.map((l) => `/אות/${l}`)].map((p) => `  <url><loc>${origin}${encodeURI(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `;
+}
+
+// ---------- דפי אותיות: /אות/ב – "מילים באות ב לארץ עיר" (תוכן אמיתי מהמילון, לחיפושים כמו "מדינות באות ב") ----------
+export const HE_LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+const CAT_LABELS = [['country', 'מדינות', 'ארץ'], ['city', 'ערים', 'עיר'], ['animal', 'בעלי חיים', 'חי'], ['plant', 'צמחים, פירות וירקות', 'צומח'], ['object', 'חפצים', 'דומם'], ['job', 'מקצועות', 'מקצוע'], ['name', 'שמות', 'שם'], ['food', 'מאכלים', 'מאכל'], ['color', 'צבעים', 'צבע'], ['body', 'חלקי גוף', 'חלק בגוף'], ['instrument', 'כלי נגינה', 'כלי נגינה'], ['sport', 'ענפי ספורט', 'ספורט'], ['drink', 'משקאות', 'משקה']];
+const FIN = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+function wordsFor(cat, letter) {
+  const seen = new Set(), out = [];
+  for (const entry of DICT[cat].split(/[,\n]/)) {
+    const w = entry.split('=')[0].trim();
+    if (!w || !/^[\u05D0-\u05EA]/.test(w)) continue;
+    const first = FIN[w[0]] || w[0];
+    if (first !== letter || seen.has(w)) continue;
+    seen.add(w); out.push(w);
+  }
+  return out.sort((a, b) => a.localeCompare(b, 'he'));
+}
+export const letterPath = (l) => `/אות/${l}`;
+
+export function letterPage(letter, origin) {
+  const url = origin + encodeURI(letterPath(letter));
+  const sections = CAT_LABELS.map(([cat, title, short]) => [cat, title, short, wordsFor(cat, letter)]).filter((s) => s[3].length);
+  const total = sections.reduce((n, s) => n + s[3].length, 0);
+  const ex = (cat) => (sections.find((s) => s[0] === cat)?.[3] || []).slice(0, 3).join(', ');
+  const title = `מילים באות ${letter} לארץ עיר – מדינות, ערים, חי, צומח ועוד`;
+  const desc = `${total} תשובות באות ${letter} לארץ עיר: ${[ex('country'), ex('city'), ex('animal')].filter(Boolean).join(' · ')} ועוד. רשימה לפי קטגוריות, ומשחק ארץ עיר אונליין עם חברים בחינם.`;
+  const nav = HE_LETTERS.map((l) => l === letter ? `<b class="lt on">${l}</b>` : `<a class="lt on" href="${encodeURI(letterPath(l))}">${l}</a>`).join('');
+  const faq = sections.slice(0, 3).map(([, title, , ws]) => ({ q: `אילו ${title} מתחילים באות ${letter}?`, a: ws.slice(0, 12).join(', ') + (ws.length > 12 ? ' ועוד.' : '.') }));
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ארץ עיר אונליין', item: origin + '/' }, { '@type': 'ListItem', position: 2, name: 'מילים לפי אות', item: origin + encodeURI('/אות') }, { '@type': 'ListItem', position: 3, name: `אות ${letter}`, item: url }] },
+    { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  ] };
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${origin}/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ef5b24"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>
+<body class="letter-page"><main class="lp">
+<nav class="crumbs"><a href="/">ארץ עיר אונליין</a> › <a href="${encodeURI('/אות')}">מילים לפי אות</a> › אות ${letter}</nav>
+<div class="lp-hero"><span class="letter-tile">${letter}</span><div><h1>מילים באות ${letter} לארץ עיר</h1><p class="muted">${total} תשובות שמתחילות ב-${letter}, לפי קטגוריות. כולן נמצאות במילון של המשחק, ולכן נספרות אוטומטית.</p></div></div>
+<a class="btn primary xl lp-cta" href="/">🎲 בואו לשחק ארץ עיר אונליין עם חברים</a>
+${sections.map(([cat, title, short, ws]) => `<section class="card"><h2>${title} באות ${letter} <span class="count">(${ws.length})</span></h2><p class="muted small">לקטגוריה "${short}"</p><ul class="words">${ws.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></section>`).join('\n')}
+<section class="card"><h2>שאלות נפוצות</h2>${faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>
+<section class="card"><h2>אותיות נוספות</h2><div class="letters">${nav}</div></section>
+<a class="btn primary xl lp-cta" href="/">🎲 פתיחת חדר וקישור לחברים – בחינם</a>
+</main></body></html>`;
+}
+
+export function lettersIndex(origin) {
+  const title = 'מילים לפי אות לארץ עיר – מדינות, ערים, חי וצומח מ-א עד ת';
+  const desc = 'רשימות של מדינות, ערים, בעלי חיים, צמחים, חפצים, מקצועות ושמות לכל אות מ-א עד ת. עזר מושלם למשחק ארץ עיר.';
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${origin}${encodeURI('/אות')}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${origin}/og-image.png">
+<meta name="theme-color" content="#ef5b24"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
+<body class="letter-page"><main class="lp"><nav class="crumbs"><a href="/">ארץ עיר אונליין</a> › מילים לפי אות</nav>
+<h1>מילים לפי אות לארץ עיר</h1><p class="muted">בחרו אות וקבלו מדינות, ערים, בעלי חיים, צמחים, חפצים, מקצועות ושמות שמתחילים בה.</p>
+<div class="letters big-letters">${HE_LETTERS.map((l) => `<a class="lt on" href="${encodeURI(letterPath(l))}">${l}</a>`).join('')}</div>
+<a class="btn primary xl lp-cta" href="/">🎲 בואו לשחק ארץ עיר אונליין</a></main></body></html>`;
 }

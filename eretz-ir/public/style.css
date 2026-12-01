@@ -373,3 +373,19 @@ body.landing .home .rules { display: none; }
 }
 .sticky-cta { background: linear-gradient(to top, var(--bg) 82%, rgba(255, 248, 240, 0)); padding-top: 22px; }
 .cta-note { background: var(--bg); border-radius: 10px; padding: 2px 8px; }
+/* ---- דפי אותיות ---- */
+.lp { padding-bottom: 40px; }
+.crumbs { font-size: .9rem; color: var(--muted); margin-bottom: 14px; }
+.crumbs a { color: var(--ink); }
+.lp-hero { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.lp-hero h1 { font-size: 1.8rem; margin: 0 0 4px; }
+.lp-hero p { margin: 0; }
+.lp-cta { display: block; text-align: center; text-decoration: none; margin: 14px 0; }
+.words { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.words li { background: #faf7f3; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 500; }
+.letter-page .letters a { display: grid; place-items: center; text-decoration: none; }
+.letter-page .letters b.lt { display: grid; place-items: center; background: var(--brand); color: #fff; border-color: var(--brand-d); }
+.big-letters { grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 16px 0; }
+.big-letters .lt { font-size: 1.6rem; }
+
+.seo-letters a { display: grid; place-items: center; text-decoration: none; }
