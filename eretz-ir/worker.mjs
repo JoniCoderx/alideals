@@ -172,7 +172,13 @@ export class RoomDO {
 export class StatsDO {
   constructor(state) {
     const st = state.storage;
-    this.stats = new Stats({ get: (k) => st.get(k), put: (k, v) => st.put(k, v), list: (prefix) => st.list({ prefix }) });
+    // מרחב שמות לנתונים: החלפה שלו מתחילה טבלאות נקיות (למשל אחרי בדיקות)
+    const NS = 'live1:';
+    this.stats = new Stats({
+      get: (k) => st.get(NS + k),
+      put: (k, v) => st.put(NS + k, v),
+      list: async (prefix) => new Map([...(await st.list({ prefix: NS + prefix }))].map(([k, v]) => [k.slice(NS.length), v])),
+    });
   }
   async fetch(req) {
     const path = new URL(req.url).pathname;
