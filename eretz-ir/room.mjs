@@ -47,10 +47,12 @@ export class Room {
   }
 
   // ---------- שחקנים ----------
-  addPlayer(name) {
+  addPlayer(name, extra = {}) {
     const used = new Set([...this.players.values()].map((p) => p.color));
     const p = {
       id: rid(5), token: rid(16), name,
+      profile: /^[a-f0-9]{16,40}$/.test(String(extra.profile || '')) ? extra.profile : null,
+      ip: String(extra.ip || '').slice(0, 64),
       color: COLORS.find((c) => !used.has(c)) || COLORS[this.players.size % COLORS.length],
       score: 0, conns: new Set(), lastSeen: now(), joinedAt: now(),
     };
@@ -61,16 +63,18 @@ export class Room {
   }
 
   /** הצטרפות חדשה או חזרה עם pid+token. מחזיר {pid, token} או {error}. */
-  join({ pid, token, name }) {
+  join({ pid, token, name, profile }, ip = '') {
     const existing = this.players.get(String(pid || ''));
     if (existing && existing.token === token) {
       const n = cleanName(name); if (n) existing.name = n;
+      if (ip) existing.ip = String(ip).slice(0, 64);
+      if (!existing.profile && /^[a-f0-9]{16,40}$/.test(String(profile || ''))) existing.profile = profile;
       return { room: this.code, pid: existing.id, token: existing.token };
     }
     const n = cleanName(name);
     if (!n) return { error: 'name_required' };
     if (this.players.size >= LIMITS.maxPlayers) return { error: 'room_full' };
-    const p = this.addPlayer(n);
+    const p = this.addPlayer(n, { profile, ip });
     return { room: this.code, pid: p.id, token: p.token };
   }
 
@@ -254,9 +258,26 @@ export class Room {
       const p = this.players.get(pid);
       if (p) p.score += pts;
     }
-    this.history.push({ round: this.round, letter: this.letter, totals: this.result.totals });
+    // לטבלת השבוע: רק סיבוב עם 3+ שחקנים מ-2+ רשתות שונות (קשה לצבור נקודות לבד מכמה לשוניות)
+    const part = this.participants.map((id) => this.players.get(id)).filter(Boolean);
+    const ranked = part.length >= 3 && new Set(part.map((p) => p.ip || p.id)).size >= 2;
+    this.history.push({ round: this.round, letter: this.letter, totals: this.result.totals, ranked });
+    this.report({ type: 'round', ranked, players: part.filter((p) => p.profile).map((p) => {
+      const cells = this.result.cells[p.id] || [];
+      return { profile: p.profile, pts: this.result.totals[p.id] || 0, solos: cells.filter((c) => c.status === 'solo').length, perfect: cells.length > 0 && cells.every((c) => c.points > 0) };
+    }) });
     this.phase = this.round >= this.settings.rounds ? 'final' : 'scores';
+    if (this.phase === 'final') this.reportGame();
     this.broadcast(true);
+  }
+
+  report(r) { try { this.onReport && this.onReport(r); } catch {} }
+
+  reportGame() {
+    const all = [...this.players.values()];
+    const best = Math.max(0, ...all.map((p) => p.score));
+    const ranked = this.history.some((h) => h.ranked);
+    this.report({ type: 'game', ranked, winners: best > 0 ? all.filter((p) => p.score === best && p.profile).map((p) => p.profile) : [], players: all.filter((p) => p.profile).map((p) => p.profile) });
   }
 
   resetGame() {
@@ -341,6 +362,7 @@ export class Room {
       case 'endGame': {
         if (!isHost || this.phase !== 'scores') return null;
         this.phase = 'final';
+        this.reportGame();
         break;
       }
       case 'playAgain': {

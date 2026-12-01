@@ -21,7 +21,11 @@ const EN = {
  * @param {string} html  index.html המקורי
  * @param {{origin: string, lang?: 'he'|'en', room?: {code: string, host?: string, lang?: string}|null}} o
  */
-export function renderIndex(html, { origin, lang = 'he', room = null }) {
+const ROUTES = {
+  daily: { title: 'האתגר היומי – ארץ עיר אונליין | אות חדשה כל יום', desc: 'אות אחת לכל הארץ, 8 קטגוריות ו-90 שניות. כל תשובה נבדקת מול מילון, ויש טבלת מובילים יומית. כמה תצליחו היום?' },
+  top: { title: 'שחקני השבוע – ארץ עיר אונליין', desc: 'טבלת המובילים השבועית של ארץ עיר אונליין ושל האתגר היומי. משחקים עם חברים, צוברים נקודות ומטפסים לפסגה.' },
+};
+export function renderIndex(html, { origin, lang = 'he', room = null, route = null }) {
   const en = lang === 'en';
   const home = origin + '/';
   const url = room ? `${origin}/${room.code}` : en ? `${home}?lang=en` : home;
@@ -49,6 +53,18 @@ export function renderIndex(html, { origin, lang = 'he', room = null }) {
     h = setMeta(h, 'property', 'og:image:alt', 'Eretz Ir Online – a word game with friends');
     h = setMeta(h, 'name', 'twitter:title', EN.ogTitle);
     h = setMeta(h, 'name', 'twitter:description', EN.ogDesc);
+  }
+
+  if (route && ROUTES[route] && !en) {
+    const R = ROUTES[route];
+    h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(R.title)}</title>`)
+      .replace(`<link rel="canonical" href="${esc(home)}">`, `<link rel="canonical" href="${esc(origin + '/' + route)}">`);
+    h = setMeta(h, 'name', 'description', R.desc);
+    h = setMeta(h, 'property', 'og:title', R.title);
+    h = setMeta(h, 'property', 'og:description', R.desc);
+    h = setMeta(h, 'property', 'og:url', origin + '/' + route);
+    h = setMeta(h, 'name', 'twitter:title', R.title);
+    h = setMeta(h, 'name', 'twitter:description', R.desc);
   }
 
   if (room) {
@@ -91,7 +107,7 @@ export function sitemapXml(origin) {
     <xhtml:link rel="alternate" hreflang="he" href="${origin}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${origin}/?lang=en"/>
   </url>
-${['/אות', ...HE_LETTERS.map((l) => `/אות/${l}`)].map((p) => `  <url><loc>${origin}${encodeURI(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${['/daily', '/top', '/אות', ...HE_LETTERS.map((l) => `/אות/${l}`)].map((p) => `  <url><loc>${origin}${encodeURI(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 }

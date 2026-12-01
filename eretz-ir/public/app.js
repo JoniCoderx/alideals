@@ -37,6 +37,21 @@ const I = {
       'ניקוד: ייחודי 10, כפול 5, רק את/ה ענית בקטגוריה 15.',
     ],
     otherLang: 'English',
+    dailyNotIn: 'לא במילון – לא ייספר',
+    dailyTile: (n) => `🎯 האתגר היומי #${n}`, dailyTileSub: 'אות אחת לכל הארץ · 90 שניות', topTile: '🏆 שחקני השבוע', topTileSub: 'טבלת המובילים',
+    meStrip: (st, pts, rank) => [`🔥 ${st}`, `${pts} נק' השבוע`, rank ? `מקום ${rank}` : null],
+    back: '→ לדף הבית', dailyTitle: (n) => `האתגר היומי #${n}`,
+    dailyRules: ['אות אחת לכל הארץ, מתחלפת כל לילה בחצות.', '8 קטגוריות, 90 שניות, ניסיון אחד ביום.', 'כל תשובה נבדקת מול המילון: 10 נקודות לכל תשובה נכונה.', 'כל 8 נכונות? +20, ועוד בונוס מהירות.'],
+    dailyStart: '🎯 יאללה, מתחילים!', dailySubmit: '✓ סיימתי – לבדיקה', dailyDone: 'סיימת את האתגר של היום',
+    dailyPlace: (p, n) => `מקום ${p} מתוך ${n} היום`, dailyNext: (t) => `אתגר חדש בעוד ${t}`, pts: 'נקודות',
+    bonusAll: 'כל 8 נכונות', bonusSpeed: 'בונוס מהירות', shareDaily: '📣 שתפו את התוצאה', copied: 'הועתק 📋',
+    dailyShare: (n, l, grid, sc, pl, u) => `🎯 ארץ עיר היומי #${n} · אות ${l}\n${grid}\n${sc} נקודות${pl ? ` · מקום ${pl} היום` : ''}\nאתם תצליחו יותר? ${u}`,
+    seeTop: '🏆 טבלת המובילים', playFriends: '👥 לשחק עם חברים', topTitle: 'שחקני השבוע', tabWeek: 'השבוע', tabDay: 'האתגר היומי',
+    topEmpty: 'עוד אין כאן אף אחד. תהיו הראשונים!', topRule: 'נכנסים לטבלה סיבובים עם 3 שחקנים ומעלה (לא כולם מאותה רשת). הטבלה מתאפסת בכל יום ראשון.',
+    rounds: 'סיבובים', wins: 'ניצחונות', you2: 'את/ה', yourStatus: 'הסטטוס שלך',
+    rankedLine: (pts, rank) => `+${pts} נקודות נכנסו לטבלת השבוע${rank ? ` · מקום ${rank}` : ''}`, unrankedLine: 'הסיבוב לא נכנס לטבלת השבוע: צריך 3 שחקנים ומעלה, לא כולם מאותה רשת',
+    newBadge: 'תג חדש!', badgesT: 'התגים שלך', dailyName: 'השם שלך בטבלה',
+    badges: { first_game: '🎮 משחק ראשון', first_win: '🏆 ניצחון ראשון', solo_king: '👑 מלך ה-15', perfect: '💯 סיבוב מושלם', streak3: '🔥 3 ימים ברצף', streak7: '🌋 שבוע ברצף', daily_first: '🎯 אתגר יומי ראשון', daily_master: '🧠 אלוף היומי' },
     copyTitle: 'העתקת קישור', leaveQ: 'לצאת מהחדר?', reconnecting: 'מתחבר מחדש…',
     linkCopied: 'הקישור הועתק 📋', copyPrompt: 'העתיקו את הקישור:',
     waText: (u) => `🎲 בואו לשחק איתי ארץ עיר אונליין!\nלוחצים על הקישור, כותבים שם ונכנסים:\n${u}`,
@@ -110,6 +125,21 @@ const I = {
       'Scoring: unique 10, shared 5, the only one who answered a category 15.',
     ],
     otherLang: 'עברית',
+    dailyNotIn: 'Not in the dictionary – won\'t count',
+    dailyTile: (n) => `🎯 Daily challenge #${n}`, dailyTileSub: 'One letter for everyone · 90 sec', topTile: '🏆 Players of the week', topTileSub: 'Leaderboard',
+    meStrip: (st, pts, rank) => [`🔥 ${st}`, `${pts} pts this week`, rank ? `#${rank}` : null],
+    back: '← Home', dailyTitle: (n) => `Daily challenge #${n}`,
+    dailyRules: ['One Hebrew letter for everyone, new every midnight.', '8 categories, 90 seconds, one try a day.', 'Every answer is checked against the dictionary: 10 points each.', 'All 8 right? +20, plus a speed bonus.'],
+    dailyStart: '🎯 Let\'s go!', dailySubmit: '✓ Done – check it', dailyDone: 'You finished today\'s challenge',
+    dailyPlace: (p, n) => `#${p} of ${n} today`, dailyNext: (t) => `New challenge in ${t}`, pts: 'points',
+    bonusAll: 'All 8 correct', bonusSpeed: 'Speed bonus', shareDaily: '📣 Share your result', copied: 'Copied 📋',
+    dailyShare: (n, l, grid, sc, pl, u) => `🎯 Eretz Ir daily #${n} · letter ${l}\n${grid}\n${sc} points${pl ? ` · #${pl} today` : ''}\nCan you beat me? ${u}`,
+    seeTop: '🏆 Leaderboard', playFriends: '👥 Play with friends', topTitle: 'Players of the week', tabWeek: 'This week', tabDay: 'Daily challenge',
+    topEmpty: 'Nobody here yet. Be the first!', topRule: 'Rounds with 3+ players count. Resets every Sunday.',
+    rounds: 'rounds', wins: 'wins', you2: 'you', yourStatus: 'Your status',
+    rankedLine: (pts, rank) => `+${pts} points added to this week${rank ? ` · #${rank}` : ''}`, unrankedLine: 'Not added to the weekly table: needs 3+ players, not all on the same network',
+    newBadge: 'New badge!', badgesT: 'Your badges', dailyName: 'Your name on the board',
+    badges: { first_game: '🎮 First game', first_win: '🏆 First win', solo_king: '👑 Solo king', perfect: '💯 Perfect round', streak3: '🔥 3-day streak', streak7: '🌋 7-day streak', daily_first: '🎯 First daily', daily_master: '🧠 Daily master' },
     copyTitle: 'Copy link', leaveQ: 'Leave the room?', reconnecting: 'Reconnecting…',
     linkCopied: 'Link copied 📋', copyPrompt: 'Copy the link:',
     waText: (u) => `🎲 Come play Eretz Ir Online with me!\nTap the link, type your name and you're in:\n${u}`,
@@ -205,6 +235,30 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 
+// עדכון "במקום": אלמנטים קיימים נשארים (רק טקסט/מאפיינים מתעדכנים), כך שכפתור לא מוחלף באמצע לחיצה
+// כשמגיע עדכון מהשרת. כפתורים עם data-k (סוג הפעולה) מוחלפים רק אם הפעולה עצמה השתנתה.
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && (a.getAttribute('data-k') || '') !== (b.getAttribute('data-k') || ''))) { a.replaceWith(b); return; }
+  if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  if ('disabled' in a && a.disabled !== b.disabled) a.disabled = b.disabled;
+  if (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA') return;
+  patchChildren(a, [...b.childNodes]);
+}
+function patchChildren(el, next) {
+  const cur = [...el.childNodes];
+  for (let i = 0; i < next.length; i++) {
+    if (i < cur.length) morph(cur[i], next[i]); else el.append(next[i]);
+  }
+  for (let i = next.length; i < cur.length; i++) cur[i].remove();
+}
+function setKids(el, ...kids) {
+  if (!el) return;
+  patchChildren(el, kids.flat(Infinity).filter((k) => k != null && k !== false).map((k) => (k instanceof Node ? k : document.createTextNode(String(k)))));
+}
+
 function toast(msg, ms = 2600) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -283,13 +337,39 @@ async function loadMeta() {
   return meta;
 }
 
+// ---------- פרופיל אנונימי ----------
+const LS_PROFILE = 'eretzir:profile';
+const hex = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
+function prof() {
+  let p = null; try { p = JSON.parse(lsGet(LS_PROFILE) || 'null'); } catch {}
+  if (!p || !/^[a-f0-9]{16,40}$/.test(p.id || '') || !p.secret) { p = { id: hex(12), secret: hex(20) }; lsSet(LS_PROFILE, JSON.stringify(p)); }
+  return p;
+}
+let ME = null;
+async function loadMe(name) {
+  const p = prof();
+  try { ME = await api('/api/profile', { pid: p.id, secret: p.secret, name: name || lsGet(LS_NAME) || '' }); } catch { ME = null; }
+  return ME;
+}
+const badgeLabel = (b) => (I[ui].badges || I.he.badges)[b] || b;
+function go(path) { history.pushState(null, '', path); route(); }
+window.addEventListener('popstate', () => { if (!session) route(); });
+function route() {
+  const p = location.pathname.replace(/\/$/, '');
+  if (p === '/daily') return renderDaily();
+  if (p === '/top') return renderTop();
+  renderHome(codeFromUrl());
+}
+
 async function boot() {
   applyUiLang();
   loadMeta();
   const code = codeFromUrl();
+  const pth = location.pathname.replace(/\/$/, '');
+  if (pth === '/daily' || pth === '/top') return route();
   const saved = (() => { try { return JSON.parse(lsGet(LS_KEY) || 'null'); } catch { return null; } })();
   if (saved && (!code || saved.room === code)) {
-    try { return connect(await api('/api/join', saved)); }
+    try { return connect(await api('/api/join', { ...saved, profile: prof().id })); }
     catch { lsSet(LS_KEY, null); }
   }
   renderHome(code);
@@ -317,14 +397,14 @@ function renderHome(code, err) {
   const create = async (btn) => {
     const n = getName(); if (!n) return;
     btn.disabled = true;
-    try { connect(await api('/api/create', { name: n, lang: ui })); } catch (e) { toast(e.message); btn.disabled = false; }
+    try { connect(await api('/api/create', { name: n, lang: ui, profile: prof().id })); } catch (e) { toast(e.message); btn.disabled = false; }
   };
   const join = async (btn) => {
     const n = getName(); if (!n) return;
     const c = (code || codeInp.value).trim();
     if (!/^\d{4,5}$/.test(c)) { toast(t('codeBad')); codeInp.focus(); return; }
     btn.disabled = true;
-    try { connect(await api('/api/join', { room: c, name: n })); } catch (e) { toast(e.message); btn.disabled = false; }
+    try { connect(await api('/api/join', { room: c, name: n, profile: prof().id })); } catch (e) { toast(e.message); btn.disabled = false; }
   };
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') (code ? join : create)(e.target); });
   codeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(e.target); });
@@ -350,7 +430,15 @@ function renderHome(code, err) {
           h('button', { class: 'btn primary xl', onclick: (e) => create(e.currentTarget) }, '➕ ', t('createRoom')),
           h('div', { class: 'or' }, h('span', null, t('orJoin'))),
           h('div', { class: 'row' }, codeInp, h('button', { class: 'btn', onclick: (e) => join(e.currentTarget) }, t('join'))))),
+    code ? null : h('div', { class: 'quick' },
+      h('button', { class: 'quick-tile daily', onclick: () => go('/daily') }, h('b', { id: 'qt-daily' }, t('dailyTile', dailyN())), h('small', null, t('dailyTileSub'))),
+      h('button', { class: 'quick-tile top', onclick: () => go('/top') }, h('b', null, t('topTile')), h('small', null, t('topTileSub')))),
+    code ? null : h('div', { class: 'me-strip', id: 'me-strip' }),
     howToCard()));
+  if (!code) loadMe().then((m) => { const el = document.getElementById('me-strip'); if (!el || !m) return;
+    const bits = t('meStrip', m.streak, m.week.pts, m.week.rank).filter(Boolean);
+    if (m.streak || m.week.pts || m.badges.length) el.replaceChildren(...bits.map((b) => h('span', { class: 'pill' }, b)), ...m.badges.slice(-3).map((b) => h('span', { class: 'pill badge' }, badgeLabel(b).split(' ')[0])));
+    if (m.daily.played) { const q = document.getElementById('qt-daily'); if (q) q.textContent = t('dailyTile', dailyN()) + ' ✓'; } });
   if (!name.value && matchMedia('(pointer: fine)').matches) name.focus();
 }
 
@@ -569,10 +657,10 @@ function updateLobby() {
   const sj = JSON.stringify([S.settings, isHost(), ui, !!meta]);
   if (sj !== lobbySettingsJson) { lobbySettingsJson = sj; renderSettings(); }
 
-  document.getElementById('lb-cta').replaceChildren(isHost()
+  setKids(document.getElementById('lb-cta'), isHost()
     ? h('div', null,
       online < 2 ? h('p', { class: 'muted small center cta-note' }, t('startAlone')) : null,
-      h('button', { class: 'btn primary xl', onclick: (e) => { e.currentTarget.disabled = true; action('start'); } }, t('start', online)))
+      h('button', { 'data-k': 'start', class: 'btn primary xl', onclick: (e) => { e.currentTarget.disabled = true; action('start'); } }, t('start', online)))
     : h('div', { class: 'waiting' }, h('span', { class: 'dots' }), t('waitHostStart', pname(S.hostId))));
 }
 
@@ -772,10 +860,10 @@ function flush() {
 
 const filledCount = () => S.categories.filter((_, i) => String(answers[i] || '').trim()).length;
 
-function updateStopBtn() {
+function updateStopBtn(el) {
   const f = document.getElementById('g-filled');
   if (f && S.participants.includes(S.you)) f.textContent = `✍️ ${filledCount()}/${S.categories.length}`;
-  const btn = document.getElementById('g-stop'); if (!btn) return;
+  const btn = el || document.getElementById('g-stop'); if (!btn) return;
   const left = S.categories.length - filledCount();
   btn.disabled = left > 0 || S.phase !== 'playing' || !!S.stoppedBy;
   btn.textContent = S.stoppedBy ? t('stopTaken') : left ? t('stopMore', left) : t('stop');
@@ -812,9 +900,10 @@ function updateGame() {
 
   const cta = document.getElementById('g-cta');
   const kids = [];
-  if (inRound && S.settings.stopEnabled) kids.push(h('button', { class: 'btn stop xl', id: 'g-stop', onclick: () => { flush(); setTimeout(() => action('stop'), 120); } }));
-  if (isHost() && playing) kids.push(h('button', { class: 'btn link small', onclick: () => confirm(t('endNowQ')) && action('endNow') }, t('endNow')));
-  cta.replaceChildren(...kids);
+  if (inRound && S.settings.stopEnabled) kids.push(h('button', { 'data-k': 'stop', class: 'btn stop xl', id: 'g-stop', onclick: () => { flush(); setTimeout(() => action('stop'), 120); } }));
+  if (isHost() && playing) kids.push(h('button', { 'data-k': 'endnow', class: 'btn link small', onclick: () => confirm(t('endNowQ')) && action('endNow') }, t('endNow')));
+  const sb = kids.find((k) => k.id === 'g-stop'); if (sb) updateStopBtn(sb);
+  setKids(cta, ...kids);
   updateStopBtn();
   if (!tickTimer) tick();
 }
@@ -883,7 +972,7 @@ function updateReview() {
   const part = S.participants.filter((id) => R.cells[id]);
   const inRound = S.participants.includes(S.you);
   const dir = gameDir();
-  document.getElementById('rv-cats').replaceChildren(...S.categories.map((cat, ci) => h('section', { class: 'card cat-card' },
+  setKids(document.getElementById('rv-cats'), ...S.categories.map((cat, ci) => h('section', { class: 'card cat-card' },
     h('h3', { dir }, cat),
     h('ul', { class: 'ans-list' }, ...part.map((pid) => {
       const c = R.cells[pid][ci];
@@ -896,9 +985,9 @@ function updateReview() {
       const canAct = inRound && !mine && c.answer && !['letter', 'junk', 'empty'].includes(c.status);
       let btn;
       if (canAct && needsApproval) {
-        btn = h('button', { class: 'vote up' + (approved ? ' on' : ''), title: approved ? t('unapprove') : t('approve'), 'aria-label': approved ? t('unapprove') : t('approve'), 'aria-pressed': String(approved), onclick: () => action('approve', { target: pid, ci }) }, '👍', h('small', null, `${c.approvals}/${R.approveNeed}`));
+        btn = h('button', { 'data-k': `up|${pid}|${ci}`, class: 'vote up' + (approved ? ' on' : ''), title: approved ? t('unapprove') : t('approve'), 'aria-label': approved ? t('unapprove') : t('approve'), 'aria-pressed': String(approved), onclick: () => action('approve', { target: pid, ci }) }, '👍', h('small', null, `${c.approvals}/${R.approveNeed}`));
       } else if (canAct) {
-        btn = h('button', { class: 'vote' + (voted ? ' on' : ''), title: voted ? t('unvote') : t('vote'), 'aria-label': voted ? t('unvote') : t('vote'), 'aria-pressed': String(voted), onclick: () => action('vote', { target: pid, ci }) }, '👎', c.rejects ? h('small', null, `${c.rejects}/${R.threshold}`) : null);
+        btn = h('button', { 'data-k': `down|${pid}|${ci}`, class: 'vote' + (voted ? ' on' : ''), title: voted ? t('unvote') : t('vote'), 'aria-label': voted ? t('unvote') : t('vote'), 'aria-pressed': String(voted), onclick: () => action('vote', { target: pid, ci }) }, '👎', c.rejects ? h('small', null, `${c.rejects}/${R.threshold}`) : null);
       } else {
         btn = h('span', { class: 'vote-ph' }, needsApproval ? `👍 ${c.approvals}/${R.approveNeed}` : c.rejects ? `👎 ${c.rejects}/${R.threshold}` : '');
       }
@@ -915,7 +1004,7 @@ function updateReview() {
     })))));
 
   const ranked = [...part].sort((a, b) => R.totals[b] - R.totals[a]);
-  document.getElementById('rv-totals').replaceChildren(h('ol', { class: 'rank' }, ...ranked.map((pid) => h('li', { class: pid === S.you ? 'mine' : '' },
+  setKids(document.getElementById('rv-totals'), h('ol', { class: 'rank' }, ...ranked.map((pid) => h('li', { class: pid === S.you ? 'mine' : '' },
     avatar(pid, 'sm'), h('span', { class: 'who' }, pname(pid), (player(pid) || {}).ready ? h('span', { class: 'ready-tag' }, ' ✓') : null),
     h('b', { class: 'plus ltr' }, '+' + R.totals[pid])))));
 
@@ -927,13 +1016,13 @@ function updateReview() {
     kids.push(meReady
       ? h('div', { class: 'row' },
         h('div', { class: 'waiting grow' }, h('span', { class: 'dots' }), t('waitOthers'), ' ', h('b', { class: 'ltr' }, `${readyN}/${onlinePart.length}`)),
-        h('button', { class: 'btn', onclick: () => action('ready', { value: false }) }, t('undoReady')))
-      : h('button', { class: 'btn primary xl', onclick: () => action('ready', { value: true }) }, t('doneReview'), h('small', { class: 'cta-sub' }, ' · ', t('readyCount', readyN, onlinePart.length))));
+        h('button', { 'data-k': 'unready', class: 'btn', onclick: () => action('ready', { value: false }) }, t('undoReady')))
+      : h('button', { 'data-k': 'ready', class: 'btn primary xl', onclick: () => action('ready', { value: true }) }, t('doneReview'), h('small', { class: 'cta-sub' }, ' · ', t('readyCount', readyN, onlinePart.length))));
   } else {
     kids.push(h('div', { class: 'waiting' }, t('readyCount', readyN, onlinePart.length)));
   }
-  if (isHost()) kids.push(h('button', { class: 'btn link small', onclick: (e) => { e.currentTarget.disabled = true; action('finishReview'); } }, t('hostContinue')));
-  document.getElementById('rv-cta').replaceChildren(...kids);
+  if (isHost()) kids.push(h('button', { 'data-k': 'finish', class: 'btn link small', onclick: (e) => { e.currentTarget.disabled = true; action('finishReview'); } }, t('hostContinue')));
+  setKids(document.getElementById('rv-cta'), ...kids);
 }
 
 // ---------- ניקוד ----------
@@ -964,12 +1053,12 @@ function buildScores() {
     h('div', { class: 'sticky-cta', id: 'sc-cta' })));
 }
 function updateScores() {
-  document.getElementById('sc-table').replaceChildren(rankingTable(true));
-  document.getElementById('sc-answers').replaceChildren(answersGrid());
-  document.getElementById('sc-cta').replaceChildren(isHost()
+  setKids(document.getElementById('sc-table'), rankingTable(true));
+  setKids(document.getElementById('sc-answers'), answersGrid());
+  setKids(document.getElementById('sc-cta'), isHost()
     ? h('div', { class: 'row' },
-      h('button', { class: 'btn primary xl grow', onclick: (e) => { e.currentTarget.disabled = true; action('start'); } }, t('nextRound', S.round + 1)),
-      h('button', { class: 'btn', onclick: () => confirm(t('endGameQ')) && action('endGame') }, t('endGame')))
+      h('button', { 'data-k': 'next', class: 'btn primary xl grow', onclick: (e) => { e.currentTarget.disabled = true; action('start'); } }, t('nextRound', S.round + 1)),
+      h('button', { 'data-k': 'endgame', class: 'btn', onclick: () => confirm(t('endGameQ')) && action('endGame') }, t('endGame')))
     : h('div', { class: 'waiting' }, h('span', { class: 'dots' }), t('waitNext', pname(S.hostId))));
 }
 
@@ -1000,14 +1089,29 @@ function buildFinal() {
   confetti();
 }
 function updateFinal() {
-  document.getElementById('fn-table').replaceChildren(rankingTable(false));
+  setKids(document.getElementById('fn-table'), rankingTable(false));
   const ids = [...S.players].sort((a, b) => b.score - a.score).map((p) => p.id);
-  document.getElementById('fn-hist').replaceChildren(h('div', { class: 'grid-wrap' }, h('table', { class: 'agrid' },
+  setKids(document.getElementById('fn-hist'), h('div', { class: 'grid-wrap' }, h('table', { class: 'agrid' },
     h('thead', null, h('tr', null, h('th', null, t('letter')), ...ids.map((id) => h('th', null, pname(id))))),
     h('tbody', null, ...S.history.map((r) => h('tr', null, h('th', null, `${r.round}. ${r.letter}`),
       ...ids.map((id) => h('td', null, r.totals[id] != null ? r.totals[id] : '–'))))))));
   const ranked = [...S.players].sort((a, b) => b.score - a.score);
   const meP = player(S.you);
+  if (meP && !document.getElementById('fn-status')) {
+    const box = h('section', { class: 'card status-card', id: 'fn-status' }, h('h2', null, t('yourStatus')), h('div', { class: 'muted small' }, '…'));
+    document.getElementById('fn-table').closest('section').before(box);
+    const myPts = S.history.filter((r) => r.ranked).reduce((n, r) => n + (r.totals[S.you] || 0), 0);
+    const anyRanked = S.history.some((r) => r.ranked);
+    setTimeout(() => loadMe().then((m) => {
+      const kids = [h('h2', null, t('yourStatus')), h('p', { class: 'status-line' }, anyRanked ? t('rankedLine', myPts, m && m.week.rank) : t('unrankedLine'))];
+      if (m) {
+        kids.push(h('div', { class: 'summary' }, h('span', { class: 'pill' }, `🔥 ${m.streak}`), h('span', { class: 'pill' }, t('meStrip', m.streak, m.week.pts, m.week.rank)[1]),
+          ...m.badges.map((b) => h('span', { class: 'pill badge' + (m.newBadges.includes(b) ? ' new' : '') }, badgeLabel(b)))));
+        kids.push(h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn grow', onclick: () => { endRoom(); go('/top'); } }, t('seeTop')), h('button', { class: 'btn grow', onclick: () => { endRoom(); go('/daily'); } }, t('dailyTile', dailyN()))));
+      }
+      box.replaceChildren(...kids);
+    }), 900);
+  }
   if (meP && !document.getElementById('fn-share')) {
     const place = ranked.findIndex((p) => p.score === meP.score) + 1;
     document.getElementById('fn-table').after(h('button', { class: 'btn wa result-share', id: 'fn-share', style: { width: '100%' }, onclick: () => {
@@ -1016,8 +1120,8 @@ function updateFinal() {
       else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
     } }, t('shareResult')));
   }
-  document.getElementById('fn-cta').replaceChildren(isHost()
-    ? h('button', { class: 'btn primary xl', onclick: () => action('playAgain') }, t('playAgain'))
+  setKids(document.getElementById('fn-cta'), isHost()
+    ? h('button', { 'data-k': 'again', class: 'btn primary xl', onclick: () => action('playAgain') }, t('playAgain'))
     : h('div', { class: 'waiting' }, h('span', { class: 'dots' }), t('hostCanRestart')));
 }
 
@@ -1040,6 +1144,157 @@ function confetti() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && session && (!es || es.readyState === EventSource.CLOSED)) openStream();
 });
+// ---------- מסכים: האתגר היומי וטבלת המובילים ----------
+function dailyN() { const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()); return Math.round((Date.parse(d) - Date.parse('2026-12-01')) / 86400000) + 1; }
+function untilMidnight() {
+  const now = new Date(); const il = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
+  const ms = (24 * 3600 - (il.getHours() * 3600 + il.getMinutes() * 60 + il.getSeconds())) * 1000;
+  const hh = Math.floor(ms / 3600000), mm = Math.floor((ms % 3600000) / 60000);
+  return `${hh}:${String(mm).padStart(2, '0')}`;
+}
+function endRoom() { if (es) es.close(); es = null; session = null; S = null; lsSet(LS_KEY, null); screenKey = ''; document.body.classList.remove('is-host'); }
+function pageShell(...kids) {
+  stopTick(); screenKey = 'page'; S = null;
+  document.body.classList.remove('landing', 'is-host');
+  app.replaceChildren(h('header', { class: 'topbar' },
+    h('button', { class: 'btn link back-btn', onclick: () => go('/') }, t('back')), h('span', { class: 'spacer' }),
+    h('button', { class: 'icon-btn lang-mini', title: 'Language / שפה', onclick: () => { ui = ui === 'he' ? 'en' : 'he'; lsSet(LS_UI, ui); applyUiLang(); route(); } }, ui === 'he' ? 'EN' : 'עב')),
+    h('main', { class: 'page' }, ...kids));
+  window.scrollTo({ top: 0 });
+}
+
+let dailyTimer = null;
+async function renderDaily() {
+  clearInterval(dailyTimer);
+  pageShell(h('div', { class: 'card center' }, h('span', { class: 'dots' })));
+  const m = await loadMe();
+  if (m && m.daily.played) return dailyStart();
+  const nameInp = h('input', { class: 'inp big', maxlength: 16, placeholder: t('namePh'), value: lsGet(LS_NAME) || '', dir: 'auto' });
+  pageShell(
+    h('div', { class: 'daily-hero' }, h('div', { class: 'letter-tile mystery' }, '?'), h('div', null, h('h1', null, t('dailyTitle', dailyN())), h('p', { class: 'muted' }, t('dailyTileSub')))),
+    h('section', { class: 'card' }, h('ol', { class: 'daily-rules' }, ...t('dailyRules').map((r) => h('li', null, r))),
+      h('label', { class: 'lbl' }, t('dailyName')), nameInp,
+      h('button', { class: 'btn primary xl', style: { marginTop: '14px' }, onclick: (e) => {
+        const n = nameInp.value.trim(); if (!n) { nameInp.focus(); toast(t('needName')); return; }
+        lsSet(LS_NAME, n); e.currentTarget.disabled = true; dailyStart(n);
+      } }, t('dailyStart'))),
+    h('button', { class: 'btn link', onclick: () => go('/top') }, t('seeTop')));
+}
+
+async function dailyStart(name) {
+  const p = prof();
+  let r;
+  try { r = await api('/api/daily/start', { pid: p.id, secret: p.secret, name: name || lsGet(LS_NAME) || '' }); }
+  catch (e) { toast(e.message); return renderDaily(); }
+  if (r.done) return dailyResult(r);
+  const off = r.serverNow - Date.now();
+  const key = 'eretzir:daily:' + r.day;
+  let ans = []; try { ans = JSON.parse(sessionStorage.getItem(key) || '[]'); } catch {}
+  const fields = r.categories.map((c, i) => {
+    const inp = h('input', { class: 'inp ans', id: 'd' + i, maxlength: 40, value: ans[i] || '', placeholder: r.letter + '…', dir: 'rtl', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: i === 7 ? 'done' : 'next' });
+    const row = h('div', { class: 'field-row', id: 'dr' + i }, h('label', { class: 'cat', for: 'd' + i }, h('span', { class: 'num' }, h('span', { class: 'n' }, i + 1), h('span', { class: 'ck' }, '✓')), c), inp, h('span', { class: 'hint', id: 'dh' + i }));
+    const mark = () => {
+      ans[i] = inp.value; try { sessionStorage.setItem(key, JSON.stringify(ans)); } catch {}
+      const res = CHECK && inp.value.trim() ? CHECK.checkAnswer(inp.value, r.letter, c) : null;
+      row.classList.remove('good', 'bad', 'warn', 'verified');
+      const hint = document.getElementById('dh' + i); hint.className = 'hint';
+      if (!res) { hint.textContent = ''; return; }
+      if (res.status === 'ok' && res.check === 'dict') { row.classList.add('good', 'verified'); hint.textContent = ''; }
+      else if (res.status === 'letter') { row.classList.add('bad'); hint.textContent = t('mustStart', r.letter); }
+      else if (res.status === 'junk') { row.classList.add('bad'); hint.textContent = t('hintJunk'); }
+      else { row.classList.add('warn'); hint.className = 'hint warn';
+        hint.replaceChildren(res.suggest ? h('button', { type: 'button', class: 'fix-btn', onmousedown: (e) => e.preventDefault(), onclick: () => { inp.value = res.suggest; mark(); inp.focus(); } }, '✏️ ', t('didYouMean', res.suggest)) : t('dailyNotIn')); }
+    };
+    inp.addEventListener('input', mark);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const nx = document.getElementById('d' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
+    setTimeout(mark, 0);
+    return row;
+  });
+  let sent = false;
+  const submit = async () => {
+    if (sent) return; sent = true; clearInterval(dailyTimer);
+    try { dailyResult(await api('/api/daily/submit', { pid: p.id, secret: p.secret, answers: r.categories.map((_, i) => (document.getElementById('d' + i) || {}).value || '') })); }
+    catch (e) { sent = false; toast(e.message); }
+  };
+  pageShell(
+    h('div', { class: 'game-head' }, h('div', { class: 'letter-tile reveal' }, r.letter),
+      h('div', { class: 'gh-mid' }, h('div', { class: 'gh-top' }, h('span', { class: 'muted small' }, t('dailyTitle', r.n))), h('div', { class: 'timer ltr', id: 'dt' }, ''), h('div', { class: 'bar' }, h('div', { class: 'bar-fill', id: 'db' })))),
+    h('div', { class: 'answers' }, ...fields),
+    h('div', { class: 'sticky-cta' }, h('button', { class: 'btn primary xl', onclick: submit }, t('dailySubmit'))));
+  beep(880, 0.2, 'triangle');
+  const tickD = () => {
+    const left = r.endsAt - (Date.now() + off);
+    const tm = document.getElementById('dt'), bar = document.getElementById('db');
+    if (!tm) return clearInterval(dailyTimer);
+    tm.textContent = fmt(left); bar.style.width = Math.max(0, 100 * left / (r.seconds * 1000)) + '%';
+    const urgent = left < 10000; tm.classList.toggle('urgent', urgent); bar.classList.toggle('urgent', urgent);
+    if (left <= 0) { buzz(); submit(); }
+  };
+  tickD(); dailyTimer = setInterval(tickD, 250);
+  const f0 = document.getElementById('d0'); if (f0 && matchMedia('(pointer: fine)').matches) f0.focus();
+}
+
+function dailyResult(r) {
+  clearInterval(dailyTimer);
+  const R = r.result;
+  try { sessionStorage.removeItem('eretzir:daily:' + r.day); } catch {}
+  const grid = R.cells.map((c) => (c.ok ? '🟩' : c.a ? '🟥' : '⬜')).join('');
+  const url = location.origin + '/daily';
+  const text = t('dailyShare', r.n, r.letter, grid, R.score, R.place, url);
+  pageShell(
+    h('div', { class: 'daily-score' }, h('div', { class: 'letter-tile' }, r.letter),
+      h('div', null, h('div', { class: 'muted small' }, t('dailyTitle', r.n)), h('div', { class: 'big-score ltr' }, R.score, h('small', null, ' ' + t('pts'))), h('div', { class: 'place' }, t('dailyPlace', R.place, R.players)))),
+    h('div', { class: 'emoji-grid', 'aria-hidden': 'true' }, grid),
+    h('section', { class: 'card daily-res' }, h('ul', { class: 'ans-list' }, ...R.cells.map((c, i) => h('li', { class: 'ans-row st-' + (c.ok ? 'ok' : 'zero') },
+      h('span', { class: 'who' }, r.categories[i]), h('span', { class: 'what', dir: 'rtl' }, c.a || '—', c.s && !c.ok ? h('small', { class: 'maybe' }, t('maybe', c.s)) : null),
+      h('span', { class: 'pts' }, h('b', null, c.ok ? '10' : '0'))))),
+      R.bonusAll ? h('p', { class: 'bonus' }, `+${R.bonusAll} ${t('bonusAll')}`) : null,
+      R.bonusSpeed ? h('p', { class: 'bonus' }, `+${R.bonusSpeed} ${t('bonusSpeed')}`) : null),
+    (R.newBadges || []).length ? h('div', { class: 'summary new-badges' }, ...R.newBadges.map((b) => h('span', { class: 'pill badge new' }, t('newBadge'), ' ', badgeLabel(b)))) : null,
+    h('button', { class: 'btn wa xl', onclick: () => {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ text }).catch(() => {});
+      else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    } }, t('shareDaily')),
+    h('button', { class: 'btn link', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {}); } }, '📋 ', t('copyLink')),
+    h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn grow', onclick: () => go('/top?d=1') }, t('seeTop')), h('button', { class: 'btn grow', onclick: () => go('/') }, t('playFriends'))),
+    h('p', { class: 'center muted small next-daily' }, t('dailyNext', untilMidnight())));
+  if (R.score > 0) setTimeout(() => confettiBurst(), 200);
+}
+
+async function renderTop(scope) {
+  scope = scope || (new URLSearchParams(location.search).get('d') ? 'day' : 'week');
+  const p = prof();
+  pageShell(h('h1', { class: 'page-title' }, t('topTitle')),
+    h('div', { class: 'seg tabs' }, ...[['week', t('tabWeek')], ['day', t('tabDay')]].map(([k, l]) => h('button', { class: 'seg-btn' + (k === scope ? ' on' : ''), onclick: () => { history.replaceState(null, '', k === 'day' ? '/top?d=1' : '/top'); renderTop(k); } }, l))),
+    h('section', { class: 'card', id: 'lb' }, h('span', { class: 'dots' })),
+    h('p', { class: 'muted small center' }, t('topRule')),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary grow', onclick: () => go('/daily') }, t('dailyTile', dailyN())), h('button', { class: 'btn grow', onclick: () => go('/') }, t('playFriends'))));
+  let d;
+  try { d = await api('/api/top', { pid: p.id, secret: p.secret, scope }); } catch (e) { document.getElementById('lb').textContent = e.message; return; }
+  const row = (r) => h('li', { class: r.me ? 'mine' : '' },
+    h('span', { class: 'place' }, r.place === 1 ? '🥇' : r.place === 2 ? '🥈' : r.place === 3 ? '🥉' : r.place),
+    h('span', { class: 'av av-sm', style: { background: r.color } }, (r.name || '?').slice(0, 1)),
+    h('span', { class: 'who' }, r.name, r.me ? h('span', { class: 'muted' }, ` (${t('you2')})`) : null,
+      scope === 'week' && r.rounds != null ? h('small', { class: 'lb-sub' }, `${r.rounds} ${t('rounds')}${r.wins ? ` · ${r.wins} ${t('wins')}` : ''}`) : null),
+    h('b', { class: 'score' }, r.pts));
+  const lb = document.getElementById('lb');
+  if (!lb) return;
+  lb.replaceChildren(d.top.length ? h('ol', { class: 'rank big' }, ...d.top.map(row), d.me ? h('li', { class: 'gap-row' }, '⋯') : null, d.me ? row(d.me) : null) : h('p', { class: 'center muted' }, t('topEmpty')));
+}
+
+function confettiBurst() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = h('canvas', { id: 'confetti' }); document.body.append(cv);
+  const ctx = cv.getContext('2d'); const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ['#ef5b24', '#ffc23d', '#3bceac', '#0a8a52', '#5f6fff', '#ee4266'];
+  const ps = Array.from({ length: 110 }, () => ({ x: W / 2, y: H / 3, r: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 8, a: Math.random() * 6 }));
+  const end = Date.now() + 2600;
+  (function frame() { ctx.clearRect(0, 0, W, H);
+    for (const p of ps) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += .15; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); }
+    if (Date.now() < end) requestAnimationFrame(frame); else cv.remove(); })();
+  beep(523, 0.12, 'triangle'); setTimeout(() => beep(659, 0.12, 'triangle'), 120); setTimeout(() => beep(784, 0.25, 'triangle'), 240);
+}
+
 window.addEventListener('pagehide', () => {
   flush();
   if (!session) return;

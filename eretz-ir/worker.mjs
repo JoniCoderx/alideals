@@ -3,6 +3,7 @@
 
 import { Room, cleanName, metaPayload } from './room.mjs';
 import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS } from './seo.mjs';
+import { Stats, statsApi } from './stats.mjs';
 
 const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -16,6 +17,7 @@ function randomCode() {
 
 const html200 = (body) => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 const text = (body, type) => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' } });
+const statsStub = (env) => env.STATS.get(env.STATS.idFromName('global'));
 const roomStub = (env, code) => env.ROOMS.get(env.ROOMS.idFromName(code));
 
 export default {
@@ -35,6 +37,10 @@ export default {
     if (p.startsWith('/api/') && req.method === 'POST') {
       let body;
       try { body = JSON.parse(await req.text() || '{}'); } catch { return json(400, { error: 'bad_json' }); }
+      if (typeof body !== 'object' || !body) body = {};
+      body._ip = req.headers.get('CF-Connecting-IP') || '';
+      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit' }[p];
+      if (sp) return statsStub(env).fetch('https://stats' + sp, { method: 'POST', body: JSON.stringify(body) });
       if (p === '/api/create') {
         if (!cleanName(body.name)) return json(400, { error: 'name_required' });
         for (let i = 0; i < 8; i++) {
@@ -60,7 +66,8 @@ export default {
 
     // דף הבית וקישורי חדר (/1234): index.html עם כתובות מלאות ותצוגה מקדימה מותאמת
     const roomMatch = p.match(/^\/(\d{4,5})\/?$/);
-    if (p === '/' || p === '/index.html' || roomMatch) {
+    const route = p === '/daily' || p === '/daily/' ? 'daily' : p === '/top' || p === '/top/' ? 'top' : null;
+    if (p === '/' || p === '/index.html' || roomMatch || route) {
       const asset = await env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' }));
       let room = null;
       if (roomMatch) {
@@ -71,7 +78,7 @@ export default {
         } catch {}
       }
       const lang = url.searchParams.get('lang') === 'en' || (room && room.lang === 'en' && !url.searchParams.get('lang')) ? 'en' : 'he';
-      const html = renderIndex(await asset.text(), { origin: url.origin, lang, room });
+      const html = renderIndex(await asset.text(), { origin: url.origin, lang, room, route });
       const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
       if (room) headers['X-Robots-Tag'] = 'noindex';
       return new Response(req.method === 'HEAD' ? null : html, { headers });
@@ -96,7 +103,8 @@ export class RoomDO {
       const body = await req.json();
       if (this.room && !this.room.closed && this.room.players.size) return json(409, { error: 'taken' });
       this.room = new Room(body.code, body.lang === 'en' ? 'en' : 'he');
-      const pl = this.room.addPlayer(cleanName(body.name));
+      this.room.onReport = (r) => { statsStub(this.env).fetch('https://stats/report', { method: 'POST', body: JSON.stringify(r) }).catch(() => {}); };
+      const pl = this.room.addPlayer(cleanName(body.name), { profile: body.profile, ip: body._ip });
       return json(200, { room: this.room.code, pid: pl.id, token: pl.token });
     }
 
@@ -147,7 +155,7 @@ export class RoomDO {
     if (!room) return json(404, { error: 'room_not_found' });
 
     if (p === '/api/join') {
-      const r = room.join(body);
+      const r = room.join(body, body._ip);
       return json(r.error ? 400 : 200, r);
     }
     if (p === '/api/action') {
@@ -157,5 +165,20 @@ export class RoomDO {
       return json(err ? 400 : 200, err ? { error: err } : { ok: true });
     }
     return json(404, { error: 'not_found' });
+  }
+}
+
+// סטטיסטיקות גלובליות (פרופילים, טבלת השבוע, האתגר היומי) – Durable Object יחיד
+export class StatsDO {
+  constructor(state) {
+    const st = state.storage;
+    this.stats = new Stats({ get: (k) => st.get(k), put: (k, v) => st.put(k, v), list: (prefix) => st.list({ prefix }) });
+  }
+  async fetch(req) {
+    const path = new URL(req.url).pathname;
+    let body = {};
+    try { body = await req.json(); } catch {}
+    const [status, data] = await statsApi(this.stats, path, body);
+    return json(status, data);
   }
 }

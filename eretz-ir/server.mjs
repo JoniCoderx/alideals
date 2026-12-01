@@ -8,11 +8,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Room, cleanName, metaPayload } from './room.mjs';
 import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS } from './seo.mjs';
+import fsSync from 'node:fs';
+import { Stats, statsApi, memoryStore } from './stats.mjs';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const ROOM_TTL_MS = 45 * 60_000;
+
+const DATA = process.env.DATA_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'stats.json');
+try { fsSync.mkdirSync(path.dirname(DATA), { recursive: true }); } catch {}
+const stats = new Stats(memoryStore(DATA, fsSync));
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
 /** @type {Map<string, Room>} */
 const rooms = new Map();
@@ -43,7 +50,8 @@ async function serveStatic(req, res, url) {
   if (pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(robotsTxt(origin)); }
   if (pathname === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' }); return res.end(sitemapXml(origin)); }
   const roomMatch = pathname.match(/^\/(\d{4,5})\/?$/);
-  if (pathname === '/' || pathname === '/index.html' || roomMatch) {
+  const route = /^\/(daily|top)\/?$/.test(pathname) ? pathname.replace(/\//g, '') : null;
+  if (pathname === '/' || pathname === '/index.html' || roomMatch || route) {
     const html = (await readFile(path.join(PUBLIC, 'index.html'))).toString('utf8');
     let room = null;
     if (roomMatch) {
@@ -54,7 +62,7 @@ async function serveStatic(req, res, url) {
     const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
     if (room) headers['X-Robots-Tag'] = 'noindex';
     res.writeHead(200, headers);
-    return res.end(renderIndex(html, { origin, lang, room }));
+    return res.end(renderIndex(html, { origin, lang, room, route }));
   }
   const file = pathname;
   if (!STATIC.has(file)) return json(res, 404, { error: 'not_found' });
@@ -115,18 +123,21 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/healthz') return json(res, 200, { ok: true, rooms: rooms.size });
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
       const body = await readBody(req);
+      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit' }[url.pathname];
+      if (sp) { const [st, data] = await statsApi(stats, sp, body); return json(res, st, data); }
       if (url.pathname === '/api/create') {
         const name = cleanName(body.name);
         if (!name) return json(res, 400, { error: 'name_required' });
         const room = new Room(newCode(), body.lang === 'en' ? 'en' : 'he');
+        room.onReport = (r) => stats.report(r).catch(() => {});
         rooms.set(room.code, room);
-        const p = room.addPlayer(name);
+        const p = room.addPlayer(name, { profile: body.profile, ip: clientIp(req) });
         return json(res, 200, { room: room.code, pid: p.id, token: p.token });
       }
       if (url.pathname === '/api/join') {
         const room = rooms.get(String(body.room || '').trim());
         if (!room) return json(res, 404, { error: 'room_not_found' });
-        const r = room.join(body);
+        const r = room.join(body, clientIp(req));
         return json(res, r.error ? 400 : 200, r);
       }
       if (url.pathname === '/api/action') {

@@ -529,3 +529,44 @@ html[lang="en"] .seo-he, html[lang="he"] .seo-en { display: none; }
   .icon-btn { min-width: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- אתגר יומי, טבלת מובילים, פרופיל ---------- */
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.quick-tile { display: grid; gap: 3px; text-align: start; padding: 16px; min-height: 86px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-2); cursor: pointer; font: inherit; color: var(--ink); transition: transform .08s, border-color .15s; }
+.quick-tile:hover { border-color: var(--brand); }
+.quick-tile:active { transform: scale(.98); }
+.quick-tile b { font-size: 1.02rem; font-weight: 800; }
+.quick-tile small { color: var(--muted); font-size: .82rem; }
+.quick-tile.daily { background: linear-gradient(150deg, var(--brand-soft), var(--surface) 70%); border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
+.quick-tile.top { background: linear-gradient(150deg, var(--warn-soft), var(--surface) 70%); border-color: var(--warn-line); }
+.me-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.me-strip:empty { display: none; }
+.pill.badge { background: var(--warn-soft); border-color: var(--warn-line); }
+.pill.badge.new { background: linear-gradient(90deg, var(--accent), #ffe27a); color: #2a1a00; border-color: #e6a900; animation: pop .4s var(--ease); }
+.back-btn { width: auto; text-decoration: none; font-weight: 700; color: var(--ink); }
+.page { padding-top: 16px; }
+.page-title { font-size: 1.9rem; margin: 4px 0 14px; }
+.daily-hero, .daily-score { display: flex; gap: 16px; align-items: center; margin: 8px 0 16px; }
+.daily-hero h1 { font-size: 1.8rem; margin-bottom: 4px; }
+.daily-hero p { margin: 0; }
+.letter-tile.mystery { background: linear-gradient(180deg, #3a3f55, #191c2b); box-shadow: 0 1px 0 rgba(255, 255, 255, .2) inset, 0 5px 0 #000, 0 14px 24px -10px rgba(0, 0, 0, .6); animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-3px); } }
+.daily-rules { padding-inline-start: 22px; margin: 0 0 16px; color: var(--ink-2); }
+.daily-rules li { margin-bottom: 6px; }
+.big-score { font-size: 3.4rem; font-weight: 900; line-height: 1; letter-spacing: -.04em; background: linear-gradient(90deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.big-score small { font-size: 1rem; color: var(--muted); -webkit-text-fill-color: var(--muted); font-weight: 700; }
+.daily-score .place { font-weight: 800; color: var(--ink-2); margin-top: 4px; }
+.emoji-grid { text-align: center; font-size: 1.9rem; letter-spacing: .12em; margin: 0 0 14px; }
+.bonus { margin: 10px 4px 0; font-weight: 800; color: var(--ok); }
+.next-daily { margin-top: 14px; }
+.tabs { display: flex; margin-bottom: 12px; }
+.tabs .seg-btn { flex: 1; }
+.lb-sub { display: block; font-size: .76rem; color: var(--muted); font-weight: 500; }
+.rank .gap-row { justify-content: center; color: var(--muted); min-height: 24px; background: none; }
+.status-card .status-line { font-weight: 700; margin: 0 0 10px; }
+.new-badges { justify-content: center; margin-bottom: 12px; }
+.page .sticky-cta { z-index: 15; }
+@media (max-width: 380px) { .quick { grid-template-columns: 1fr; } }
+.daily-res .ans-row { grid-template-columns: minmax(0, 72px) 1fr auto; }
+.daily-res .ans-row .what { overflow-wrap: normal; }
+.quick-tile b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
