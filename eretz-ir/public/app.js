@@ -452,7 +452,19 @@ function onState(data, rerender) {
   update();
 }
 
+// מסך לא נכבה באמצע סיבוב (Wake Lock, נתמך באנדרואיד ובאייפון החדשים)
+let wakeLock = null;
+async function syncWakeLock() {
+  const want = S && ['countdown', 'playing', 'collecting', 'review'].includes(S.phase) && document.visibilityState === 'visible';
+  try {
+    if (want && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', syncWakeLock);
+
 function update() {
+  syncWakeLock();
   if (screenKey === 'lobby') updateLobby();
   else if (screenKey.startsWith('game')) updateGame();
   else if (screenKey.startsWith('review')) updateReview();

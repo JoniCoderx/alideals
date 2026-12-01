@@ -98,7 +98,8 @@ Sloth,Slug,Snail,Snake,Sparrow,Spider,Squid,Squirrel,Starfish,Stingray,Stork,Swa
 Trout,Tuna,Turkey,Turtle,Viper,Vulture,Wallaby,Walrus,Warthog,Wasp,Weasel,Whale,Wildebeest,Wolf,Wolverine,Wombat,Woodpecker,Worm,Yak,Zebra,Kitten,Puppy,
 Pony,Calf,Bull,Hen,Rooster,Chick,Bunny,Mussel,Octopus,Pufferfish,Sea Lion,Walrus,Gnat,Louse,Tick,Wren,Lark,Jay,Bluebird,Cardinal,Hornbill,Kookaburra,
 Tasmanian Devil,Koi,Guppy,Anchovy,Halibut,Barracuda,Marlin,Beluga,Hyrax,Jerboa,Gopher,Vole,Lemming,Marmot,Stoat,Ermine,Polecat,Bobcat,Ocelot,Serval,Caracal,
-הודו,המסטר,רכיכה,רמש,רוטוויילר,רועה גרמני,לברדור,פודל,צ'יוואווה,האסקי,הרינג,ורן,וומבט,טווס,טרנטולה,טריטון,זאב,זוחל,זיקית,ינשוף,יונק`,
+הודו,המסטר,רכיכה,רמש,רוטוויילר,רועה גרמני,לברדור,פודל,צ'יוואווה,האסקי,הרינג,ורן,וומבט,טווס,טרנטולה,טריטון,זאב,זוחל,זיקית,ינשוף,יונק,
+גור,גדי,גירית,דרור,הרינג,זיקית,חגב,חסידה,טלה,יונה,ינשוף,כלבלב,לוויתן,מדוזה,נמלה,סוסון,עז,עקרב,פרפר,צבי,קיפוד,קרנף,שפן,תוכי,תרנגול,ציפור,דג,נחש,פרה,כבש,חזיר,חמור,ארנב,סנאי,זבוב,יתוש,דבורה,פינגווין,דולפין,כריש,צפרדע,עטלף,ינשוף`,
 
   plant: `
 תפוח,אגס,בננה,תפוז,לימון,אשכולית,קלמנטינה,מנדרינה,פומלה,אבוקדו,מנגו,אננס,אפרסק,משמש,שזיף,דובדבן,ענב=ענבים,תות=תות שדה,פטל,אוכמנית=אוכמניות,חמוציות,
@@ -121,7 +122,8 @@ Carob,Acacia,Maple,Birch,Juniper,Elm,Ash,Beech,Spruce,Fir,Redwood,Sequoia,Magnol
 Snowdrop,Bluebell,Dandelion,Clover,Thistle,Nettle,Heather,Holly,Mistletoe,Hemp,Tobacco,Saffron,Ficus,Watercress,Arugula=Rocket,Kale,Chard,Okra,Parsnip,
 Rhubarb,Shallot,Yam,Cassava,Taro,Quinoa,Millet,Sorghum,Flax,Sesame,Vanilla,Cocoa,Coffee,Tea,Cinnamon,Cumin,Fennel,Anise,Cardamom,Gooseberry,Currant,
 Mulberry,Starfruit,Dragon Fruit,Durian,Rambutan,Jackfruit,Breadfruit,Tamarind,Elderberry,Hawthorn,Wisteria,Jacaranda,Baobab,Cherry Blossom,Bonsai,Cabbage,
-הדס,הרדוף,הל,יערה,ירבוז,טיליה,טרטור,ורבנה`,
+הדס,הרדוף,הל,יערה,ירבוז,טיליה,טרטור,ורבנה,
+טוליפ,טופינמבור,אבוקדו,אגוז קוקוס,אוכמנית,ארגמן,ביצן,בצל סגול,גויאבה,דלעת ערמונים,הדס,זנגביל,חרדל,חסה אייסברג,טרגון,יוקה,כוסמת,כרפס,לואיזה,מורינגה,נבטים,סומק,עולש,עכובית,פלפל ירוק,קינואה,קנה סוף,רוזמרין,שומשום,שיבולת,תמרהינדי,תורמוס,תלתן,סרפד,פשתה,פרחי בר,עוזרד,אורן ירושלים,ברוש מצוי,דקל תמר`,
 
   object: `
 כיסא,שולחן,מיטה,ספה,ארון,מדף,מנורה,נורה,מראה,שטיח,וילון,כרית,שמיכה,סדין,מגבת,כוס,צלחת,קערה,סיר,מחבת,מזלג,סכין,כף,כפית,מצקת,קומקום,מקרר,תנור,מיקרוגל,
@@ -153,7 +155,8 @@ Bridge,Tower,House,Building,Castle,Fence,Gate,Statue,Pillar,Hanger,Grill,Thermos
 Peeler,Strainer,Colander,Rolling Pin,Blender,Mixer,Whistle,Bracelet,Locket,Pin,Brooch,Wallet,Chain,Padlock,Mailbox,Postcard,Calendar,Diary,Magazine,
 Newspaper,Poster,Painting,Easel,Canvas,Crayon,Paintbrush,Sponge,Plug,Socket,Switch,Wire,Antenna,Satellite,Robot,Drone,Skateboard,Surfboard,Ski,Sled,
 Bat,Racket,Net,Goal,Hoop,Trampoline,Hammock,Lantern,Torch,Chandelier,Fireplace,Chimney,Pipe,Barrel,Crate,Pallet,Wagon,Cart,Trolley,Envelope,Kettle,
-הליקופטר,הדום,לפטופ,לגו,ליפסטיק,לק,לולאה,לפיד,לוח שחמט,לוחית רישוי,וו,וילון,ווסת,זרנוק,זרבובית,טלפון ציבורי,טבלט,רדיו,רהיט,רשת,רכבל`,
+הליקופטר,הדום,לפטופ,לגו,ליפסטיק,לק,לולאה,לפיד,לוח שחמט,לוחית רישוי,וו,וילון,ווסת,זרנוק,זרבובית,טלפון ציבורי,טבלט,רדיו,רהיט,רשת,רכבל,
+גיטרה,ידית,ידית דלת,כינור,פסנתר,תוף,חליל,אגרטל,אוזניות,אופניים,ארנק,בובה,בלון,גפרור,דבק,הליקופטר,וו,זרקור,חבל,טבעת,יהלום,כוס,כדור,כפית,לוח,מגבת,מזרן,מכונית,מנורה,מסמר,מפתח,מצלמה,מקדחה,מראה,משקפת,נייר,נר,סולם,סיר,סכין,ספה,עגלה,עיפרון,פטיש,פנס,צעצוע,צלחת,קומקום,קופסה,קערה,קרש,רהיט,רמקול,שטיח,שמיכה,שעון,שק,תמונה,תנור,תקליט,תיבה,טרמפולינה,טאבלט,דיסק,ג'ויסטיק,שלט רחוק,מנעול,מטען,כבל,כרית,קלמר,מחק,סרגל,מחברת,פנקס,יומן,מחשבון,מכשיר,מגהץ,מקרן,רדיאטור,דוד,ברז,גלגל,צמיג,מנוע,הגה,מושב,כסא,כיסא גלגלים,אופנוע,קטנוע,סירה,רפסודה,מפרש`,
 
   job: `
 רופא,רופאה,אחות,אח,מורה,גננת,גנן,שוטר,שוטרת,חייל,חיילת,טייס,טייסת,נהג,נהג מונית,נהג אוטובוס,נהג משאית,מהנדס,מהנדסת,מתכנת,מתכנתת,אדריכל,אדריכלית,
@@ -184,7 +187,8 @@ Storekeeper,Shopkeeper,Surveyor,Geologist,Meteorologist,Surgeon,Cardiologist,Rad
 Inventor,Pirate,Knight,King,Queen,Monk,Nun,Sheriff,Ranger,Zookeeper,Beekeeper,Florist,Fishmonger,Blacksmith,Potter,Weaver,Butler,Chauffeur,Valet,Usher,
 Referee,Umpire,Scout,Spy,Diver,Pilot,Analyst,Auditor,Banker,Cartographer,Choreographer,Comedian,Curator,Dermatologist,Ecologist,Electrician,Farmer,Gardener,
 Hostess,Host,Judge,Lawyer,Linguist,Machinist,Nutritionist,Oceanographer,Pharmacist,Plumber,Psychologist,Receptionist,Sculptor,Tutor,Typist,Vet,Waiter,Zoologist,
-הנדסאי,הייטקיסט,וטרינר,זגג,זמר,רואה חשבון,רקדן,רב סרן,רס"ר,לבורנטית,לוליין,לולן,ליצן`,
+הנדסאי,הייטקיסט,וטרינר,זגג,זמר,רואה חשבון,רקדן,רב סרן,רס"ר,לבורנטית,לוליין,לולן,ליצן,
+דין,עורך דין,מוזיקאי,נהג,סופר,רקדן,שחקן,מנהל,מזכירה,פקיד,מנקה,שומר,מהנדס,מעצב,מאמן,מדריך,מציל,רוקח,ספר,ספרית,קצב,חקלאי,דייג,טבח,אופה,מלצרית,ברמן,דוגמנית,צייר,פסל,מנתח,אחות,רופא שיניים,מכונאי,טכנאי,נגר,רתך,שרברב,גנן,מתורגמן,שגריר,טייס,ספורטאי`,
 
   name: `
 אבי,אביב,אביגיל,אביטל,אביה,אבינועם,אברהם,אדם,אהרון,אהובה,אודי,אודליה,אודיה,אוהד,אור,אורה,אורי,אוריאל,אורית,אורן,אושרת,אחיה,איילת,אייל=איל,איתי,איתן,
@@ -213,7 +217,8 @@ Cooper,Damian,Declan,Dominic,Easton,Eli,Elias,Ezra,Finn,Gavin,Grayson,Hudson,Hun
 Mateo,Miles,Nolan,Parker,Roman,Rowan,Ryder,Silas,Theo,Theodore,Tristan,Wyatt,Xavier,Zachary,Ahmed,Ali,Mohammed=Muhammad,Omar,Yusuf,Fatima,Aisha,Ivan,Igor,
 Olga,Natasha,Sasha,Dmitri,Pierre,Jean,Marie,Hans,Klaus,Giovanni,Marco,Luca,Sofia,Pablo,Diego,Juan,Jose,Rosa,Carmen,Hiroshi,Yuki,Mei,Wei,Raj,Priya,Avi,Noa,
 Yael,Tamar,Itai,Ido,Omer,Yonatan,Shira,Maya,Eitan,Ori,Gal,Dana,Roni,Tal,Shai,Lior,Amit,Nir,Ronen,Ronit,Ayelet,Moshe,Yosef,Rivka,Ruth,Esther,Miriam,Naomi,
-קרין,קים,קורין,פזית,פאר,פולינה,צליל,ציון,צפריר,הודיה,הלל,הדסה,הילית,ויקטוריה,ולרי,ורדית,זהבית,זיוה,טליה,טל,טובית`,
+קרין,קים,קורין,פזית,פאר,פולינה,צליל,ציון,צפריר,הודיה,הלל,הדסה,הילית,ויקטוריה,ולרי,ורדית,זהבית,זיוה,טליה,טל,טובית,
+אביתר,אדל,אדר,אור,אוריה,אלון,אלמה,אמה,אסף,בארי,בן,בר,גאיה,גיל,גלי,דביר,דור,דין,הדר,הלל,זהר,חן,טל,יאיר,יהב,ים,ירין,כנרת,לביא,לי,ליה,מעיין,נגה,נוי,נהוראי,סהר,עדי,עמית,ענבל,פלג,צור,קשת,רום,רז,שגיא,שי,שקד,תאיר,תהל,תום,אריאל,יהלי,נדב,יובל,עדן,רוני,שחר,אלה,מאי,יואב`,
 
   food: `
 פיצה,פסטה,ספגטי,לזניה,המבורגר,נקניקייה,שניצל,פלאפל,חומוס,שקשוקה,סלט,מרק,אורז,פתיתים,קוסקוס,מג'דרה,שווארמה,קבב,סטייק,עוף,בורקס,ג'חנון,מלאווח,לחם,פיתה,
