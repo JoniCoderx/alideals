@@ -413,7 +413,7 @@ function nextCodesBox() {
   const nshort = next ? next.name.split(' –')[0] : '';
   return `<div class="between">
   <b>⏳ קודי המבצע הקודם הסתיימו</b>
-  <p>${next ? `קודי ${esc(nshort)} ${next.start <= today ? 'צפויים לצאת בימים הקרובים' : `צפויים לצאת סביב ${heDate(next.start)}`}. נעדכן כאן ובערוץ הטלגרם זמן קצר אחרי שהם יוצאים.` : 'קודי המבצע הבא יופיעו כאן זמן קצר אחרי שעליאקספרס תפרסם אותם.'} בינתיים אפשר לחסוך עם הקופונים במרכז הקופונים של עליאקספרס.</p>
+  <p>${next ? `קודי ${esc(nshort)} ${next.start <= today ? 'צפויים לצאת בימים הקרובים' : `צפויים לצאת סביב ${heDate(next.start)}`}. נעדכן <a href="/sale/${next.slug}/">בעמוד ${esc(nshort)}</a> ובערוץ הטלגרם זמן קצר אחרי שהם יוצאים.` : 'קודי המבצע הבא יופיעו כאן זמן קצר אחרי שעליאקספרס תפרסם אותם.'} בינתיים אפשר לחסוך עם הקופונים במרכז הקופונים של עליאקספרס.</p>
   <div class="between-cta"><a class="btn btn-primary" href="/go/coupon-center/" ${OUT} data-go="coupon-center">לקופונים של עליאקספרס ${ICON.arrow}</a>${tgBtn('קבלו את הקודים בטלגרם')}</div>
 </div>`;
 }
@@ -551,6 +551,7 @@ ${FINDER_API ? `<section class="section finder-promo" id="hunter"><div class="wr
     <div class="radar-core">🎯</div>
   </div><small>המחשה</small></div>
 </div></div></section>` : ''}
+${!realCodes.length ? searchSection() + picksSection() : ''}
 <section class="section" id="codes">
   <div class="wrap layout-2">
     <div>
@@ -598,8 +599,7 @@ ${FINDER_API ? `<section class="section finder-promo" id="hunter"><div class="wr
   </div>
 </section>
 
-${picksSection()}
-${searchSection()}
+${realCodes.length ? picksSection() + searchSection() : ''}
 <section class="section" id="more-ways"><div class="wrap">
   <h2 class="section-title">עוד דרכים לחסוך בעליאקספרס</h2>
   <div class="deal-grid">${deals.map(dealCard).join('')}</div>
