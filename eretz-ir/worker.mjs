@@ -15,7 +15,8 @@ function randomCode() {
   return String(1000 + (a[0] % 9000));
 }
 
-const html200 = (body) => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' };
+const html200 = (body) => new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', ...SEC } });
 const text = (body, type) => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' } });
 const statsStub = (env) => env.STATS.get(env.STATS.idFromName('global'));
 const roomStub = (env, code) => env.ROOMS.get(env.ROOMS.idFromName(code));
@@ -80,7 +81,7 @@ export default {
       }
       const lang = url.searchParams.get('lang') === 'en' || (room && room.lang === 'en' && !url.searchParams.get('lang')) ? 'en' : 'he';
       const html = renderIndex(await asset.text(), { origin: url.origin, lang, room, route });
-      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
+      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...SEC };
       if (room) headers['X-Robots-Tag'] = 'noindex';
       return new Response(req.method === 'HEAD' ? null : html, { headers });
     }
