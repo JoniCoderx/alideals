@@ -146,3 +146,26 @@ export function checkAnswer(answer, letter, categoryLabel) {
 export function hasDictionary(categoryLabel) {
   return !!categoryId(categoryLabel);
 }
+
+// מפורסמים – רק למילוי של האדמין (לא משמש לבדיקת תשובות, כי אין רשימה סגורה של מפורסמים)
+const FAMOUS = `אייל גולן,אביב גפן,אמנון אברמוביץ,אדל,בר רפאלי,ביונסה,בני גנץ,גל גדות,גידי גוב,גיא פינס,דודו טסה,דוד בן גוריון,דונלד טראמפ,הרצל,הדג נחש,ויל סמית,ויקטוריה בקהאם,זהבה בן,זוהר ארגוב,חיים טופול,חנה סנש,טל ברודי,טיילור סוויפט,יהורם גאון,יצחק רבין,ירדנה ארזי,כריסטיאנו רונאלדו,כוכבה אמסלם,ליאונל מסי,ליאור רז,לאה גולדברג,מירי בוהדנה,משה פרץ,מרגלית צנעני,מדונה,נועה קירל,נטע ברזילי,נעמי שמר,סטטיק,סלינה גומז,סשה ארגוב,עומר אדם,עדן בן זקן,עברי לידר,פאר טסי,פנינה רוזנבלום,פלה,צביקה פיק,ציפי לבני,קרן פלס,קובי פרץ,רמי לוי,ריטה,ריהאנה,שלמה ארצי,שרית חדד,שלום חנוך,שקירה,תיאודור הרצל,תומר כפיר,
+Adele,Beyonce,Cristiano Ronaldo,David Beckham,Elon Musk,Freddie Mercury,Gal Gadot,Harry Styles,Isaac Newton,Justin Bieber,Kanye West,Lionel Messi,Madonna,Neymar,Oprah Winfrey,Pele,Queen Elizabeth,Rihanna,Shakira,Taylor Swift,Usain Bolt,Venus Williams,Will Smith,Xi Jinping,Yoko Ono,Zinedine Zidane`;
+const FAMOUS_LABELS = new Set(['מפורסם ת', 'מפורסם', 'מפורסמת', 'מפורסמים', 'famous person', 'famous', 'celebrity'].map((x) => normalize(x)));
+
+/** תשובה נכונה לקטגוריה ולאות (לכלי האדמין). null אם אין מילון לקטגוריה או אין מילה מתאימה. */
+export function pickAnswer(letter, categoryLabel, rnd = Math.random) {
+  if (!letter) return null;
+  const cat = categoryId(categoryLabel) || (FAMOUS_LABELS.has(normalize(categoryLabel)) ? 'famous' : null);
+  if (!cat) return null;
+  const want = normalize(letter)[0];
+  const isHeb = /[א-ת]/.test(letter);
+  const seen = new Set(), out = [];
+  for (const entry of (cat === 'famous' ? FAMOUS : DICT[cat]).split(/[,\n]/)) {
+    const w = entry.split('=')[0].trim();
+    if (!w || seen.has(w)) continue;
+    if (isHeb !== /[א-ת]/.test(w)) continue;
+    if (normalize(w)[0] !== want) continue;
+    seen.add(w); out.push(w);
+  }
+  return out.length ? out[Math.floor(rnd() * out.length)] : null;
+}

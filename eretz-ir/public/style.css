@@ -578,3 +578,5 @@ html[lang="en"] .seo-he, html[lang="he"] .seo-en { display: none; }
 .nd-table { table-layout: fixed; font-size: .86rem; }
 .nd-table th:first-child { width: 28%; }
 .nd-table th, .nd-table td { padding: 8px 6px; overflow-wrap: anywhere; }
+.admin-btn { border: 1px dashed var(--brand); background: var(--brand-soft); color: var(--brand-ink); border-radius: 999px; padding: 4px 12px; min-height: 32px; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; }
+.admin-btn[hidden] { display: none; }

@@ -3,7 +3,8 @@
 // האחסון מופשט: {get(key), put(key, value), list(prefix) -> Map}.
 // נקודות נכנסות רק מהשרת (מהניקוד של החדר או מבדיקת האתגר היומי) – לקוח לא יכול לשלוח ניקוד.
 
-import { checkAnswer } from './public/check.mjs';
+import { checkAnswer, pickAnswer } from './public/check.mjs';
+import { isAdmin } from './admin.mjs';
 import { cleanName } from './room.mjs';
 
 export const DAILY_SECONDS = 90;
@@ -175,7 +176,7 @@ export class Stats {
     await this.ensureLoaded();
     const src = scope === 'day' ? this.day.rows : this.week.rows;
     const val = (v) => (scope === 'day' ? v.score : v.pts);
-    const rows = [...src.entries()].sort((a, b) => val(b[1]) - val(a[1]) || a[1].at - b[1].at);
+    const rows = [...src.entries()].filter(([, v]) => !v.excluded).sort((a, b) => val(b[1]) - val(a[1]) || a[1].at - b[1].at);
     const out = [];
     for (let i = 0; i < Math.min(TOP_N, rows.length); i++) {
       const [id, v] = rows[i]; const p = await this.getProfile(id);
@@ -214,7 +215,7 @@ export class Stats {
     const elapsed = (this.now() - st.startedAt) / 1000;
     const late = elapsed > DAILY_SECONDS + 15;
     const r = scoreDaily(dailyLetter(d), late ? [] : answers, Math.max(0, DAILY_SECONDS - elapsed));
-    const row = { score: r.score, correct: r.correct, at: this.now(), cells: r.cells.map((c) => ({ a: c.answer, ok: c.ok, s: c.suggest })), bonusAll: r.bonusAll, bonusSpeed: r.bonusSpeed };
+    const row = { score: r.score, correct: r.correct, at: this.now(), cells: r.cells.map((c) => ({ a: c.answer, ok: c.ok, s: c.suggest })), bonusAll: r.bonusAll, bonusSpeed: r.bonusSpeed, excluded: !!st.admin };
     this.day.rows.set(p.id, row); await this.store.put(`d:${d}:${p.id}`, row);
     p._new = [];
     this.touchDay(p); this.badge(p, 'daily_first'); if (r.score >= 100) this.badge(p, 'daily_master');
@@ -222,10 +223,21 @@ export class Stats {
     return { ...base, done: true, result: { ...(await this.dailyResult(p, row)), newBadges } };
   }
 
+  async dailyFill(p) {
+    await this.ensureLoaded();
+    const d = dayKey(this.now());
+    if (this.day.rows.get(p.id)) return { error: 'bad_phase' };
+    const st = await this.store.get(`ds:${d}:${p.id}`);
+    if (!st) return { error: 'not_started' };
+    st.admin = true; await this.store.put(`ds:${d}:${p.id}`, st);
+    const L = dailyLetter(d);
+    return { answers: DAILY_CATEGORIES.map((c) => pickAnswer(L, c) || '') };
+  }
+
   async dailyResult(p, row) {
-    const rows = [...this.day.rows.entries()].sort((a, b) => b[1].score - a[1].score || a[1].at - b[1].at);
-    const place = rows.findIndex(([k]) => k === p.id) + 1;
-    return { score: row.score, correct: row.correct, cells: row.cells, bonusAll: row.bonusAll || 0, bonusSpeed: row.bonusSpeed || 0, place, players: rows.length };
+    const rows = [...this.day.rows.entries()].filter(([, v]) => !v.excluded).sort((a, b) => b[1].score - a[1].score || a[1].at - b[1].at);
+    const place = row.excluded ? null : rows.findIndex(([k]) => k === p.id) + 1;
+    return { excluded: !!row.excluded, score: row.score, correct: row.correct, cells: row.cells, bonusAll: row.bonusAll || 0, bonusSpeed: row.bonusSpeed || 0, place, players: rows.length };
   }
 }
 
@@ -252,6 +264,7 @@ export async function statsApi(stats, path, body) {
   if (!p) return [403, { error: 'bad_profile' }];
   if (path === '/profile') return [200, await stats.publicProfile(p)];
   if (path === '/daily/start') return [200, await stats.dailyStart(p)];
+  if (path === '/daily/fill') { if (!(await isAdmin(body.adminCode))) return [403, { error: 'forbidden' }]; const r = await stats.dailyFill(p); return [r.error ? 400 : 200, r]; }
   if (path === '/daily/submit') { const r = await stats.dailySubmit(p, Array.isArray(body.answers) ? body.answers.slice(0, 8) : []); return [r.error ? 400 : 200, r]; }
   return [404, { error: 'not_found' }];
 }

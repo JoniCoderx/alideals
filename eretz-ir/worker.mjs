@@ -4,6 +4,7 @@
 import { Room, cleanName, metaPayload } from './room.mjs';
 import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS, noDownloadPage, NO_DL_PATH } from './seo.mjs';
 import { Stats, statsApi } from './stats.mjs';
+import { isAdmin } from './admin.mjs';
 
 const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -40,7 +41,8 @@ export default {
       try { body = JSON.parse(await req.text() || '{}'); } catch { return json(400, { error: 'bad_json' }); }
       if (typeof body !== 'object' || !body) body = {};
       body._ip = req.headers.get('CF-Connecting-IP') || '';
-      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit' }[p];
+      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit', '/api/daily/fill': '/daily/fill' }[p];
+      if (p === '/api/admin/check') return json((await isAdmin(body.code)) ? 200 : 403, { ok: await isAdmin(body.code) });
       if (sp) return statsStub(env).fetch('https://stats' + sp, { method: 'POST', body: JSON.stringify(body) });
       if (p === '/api/create') {
         if (!cleanName(body.name)) return json(400, { error: 'name_required' });
@@ -163,6 +165,11 @@ export class RoomDO {
     if (p === '/api/action') {
       const me = room.auth(body.pid, body.token);
       if (!me) return json(403, { error: 'not_connected' });
+      if (body.type === 'autofill') {
+        if (!(await isAdmin(body.adminCode))) return json(403, { error: 'forbidden' });
+        const r = room.autofill(me);
+        return json(r.error ? 400 : 200, r);
+      }
       const err = room.act(me, body);
       return json(err ? 400 : 200, err ? { error: err } : { ok: true });
     }

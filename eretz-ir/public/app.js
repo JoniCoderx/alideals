@@ -38,6 +38,7 @@ const I = {
     ],
     otherLang: 'English',
     dailyNotIn: 'לא במילון – לא ייספר',
+    adminPrompt: 'קוד אדמין:', adminOn: 'מצב אדמין פעיל 🛡️', adminOff: 'לצאת ממצב אדמין?', adminBad: 'קוד שגוי', adminFill: '✨ מלא הכל', adminFilled: 'מולא ✨', adminExcluded: '🛡️ מצב אדמין – התוצאה לא נכנסת לטבלה',
     dailyTile: (n) => `🎯 האתגר היומי #${n}`, dailyTileSub: 'אות אחת לכל הארץ · 90 שניות', topTile: '🏆 שחקני השבוע', topTileSub: 'טבלת המובילים',
     meStrip: (st, pts, rank) => [`🔥 ${st}`, `${pts} נק' השבוע`, rank ? `מקום ${rank}` : null],
     back: '→ לדף הבית', dailyTitle: (n) => `האתגר היומי #${n}`,
@@ -126,6 +127,7 @@ const I = {
     ],
     otherLang: 'עברית',
     dailyNotIn: 'Not in the dictionary – won\'t count',
+    adminPrompt: 'Admin code:', adminOn: 'Admin mode on 🛡️', adminOff: 'Leave admin mode?', adminBad: 'Wrong code', adminFill: '✨ Fill all', adminFilled: 'Filled ✨', adminExcluded: '🛡️ Admin mode – not added to the leaderboard',
     dailyTile: (n) => `🎯 Daily challenge #${n}`, dailyTileSub: 'One letter for everyone · 90 sec', topTile: '🏆 Players of the week', topTileSub: 'Leaderboard',
     meStrip: (st, pts, rank) => [`🔥 ${st}`, `${pts} pts this week`, rank ? `#${rank}` : null],
     back: '← Home', dailyTitle: (n) => `Daily challenge #${n}`,
@@ -335,6 +337,25 @@ async function loadMeta() {
   if (meta) return meta;
   try { meta = await (await fetch('/api/meta')).json(); } catch {}
   return meta;
+}
+
+// ---------- מצב אדמין (נסתר): 5 הקשות מהירות על האות -> קוד -> כפתור "מלא הכל" ----------
+const LS_ADMIN = 'eretzir:admin';
+const adminCode = () => lsGet(LS_ADMIN) || '';
+function adminTaps(el, onChange) {
+  let n = 0, t0 = 0;
+  el.addEventListener('click', async () => {
+    const now = Date.now();
+    if (now - t0 > 2500) n = 0;
+    if (!n) t0 = now;
+    if (++n < 5) return;
+    n = 0;
+    if (adminCode()) { if (confirm(t('adminOff'))) { lsSet(LS_ADMIN, null); onChange(); } return; }
+    const code = (prompt(t('adminPrompt')) || '').trim();
+    if (!code) return;
+    try { await api('/api/admin/check', { code }); lsSet(LS_ADMIN, code.toUpperCase()); toast(t('adminOn')); onChange(); }
+    catch { toast(t('adminBad')); }
+  });
 }
 
 // ---------- פרופיל אנונימי ----------
@@ -803,7 +824,7 @@ function buildGame() {
     h('div', { class: 'game-head' },
       h('div', { class: 'letter-tile', id: 'g-letter' }, '?'),
       h('div', { class: 'gh-mid' },
-        h('div', { class: 'gh-top' }, h('span', { class: 'muted small' }, t('round', S.round, S.settings.rounds)), h('span', { class: 'filled ltr', id: 'g-filled' })),
+        h('div', { class: 'gh-top' }, h('span', { class: 'muted small' }, t('round', S.round, S.settings.rounds)), h('button', { class: 'admin-btn', id: 'g-admin', hidden: true, onclick: adminFillRoom }, t('adminFill')), h('span', { class: 'filled ltr', id: 'g-filled' })),
         h('div', { class: 'timer ltr', id: 'g-timer' }, '0:00'),
         h('div', { class: 'bar' }, h('div', { class: 'bar-fill', id: 'g-bar' })))),
     h('div', { class: 'banner', id: 'g-banner' }),
@@ -814,7 +835,23 @@ function buildGame() {
       h('div', { class: 'cd-letter', id: 'g-cd-letter' }, '?'),
       h('div', { class: 'cd-text', id: 'g-cd-text' }, t('drawing')))));
   if (inRound) S.categories.forEach((_, i) => markField(i));
+  adminTaps(document.getElementById('g-letter'), syncAdminBtn);
+  syncAdminBtn();
   tick();
+}
+
+function syncAdminBtn() {
+  const b = document.getElementById('g-admin'); if (!b || !S) return;
+  b.hidden = !(adminCode() && S.phase === 'playing' && S.participants.includes(S.you));
+}
+async function adminFillRoom(e) {
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    const r = await api('/api/action', { ...session, type: 'autofill', adminCode: adminCode() });
+    r.answers.forEach((a, i) => { const inp = document.getElementById('a' + i); if (inp && a) { inp.value = a; answers[i] = a; markField(i); } });
+    queueSend(); toast(t('adminFilled'));
+  } catch (err) { if (/forbidden|לא מחובר|Not connected/.test(err.code || '')) lsSet(LS_ADMIN, null); toast(err.message); syncAdminBtn(); }
+  btn.disabled = false;
 }
 
 function markField(i) {
@@ -905,6 +942,7 @@ function updateGame() {
   const sb = kids.find((k) => k.id === 'g-stop'); if (sb) updateStopBtn(sb);
   setKids(cta, ...kids);
   updateStopBtn();
+  syncAdminBtn();
   if (!tickTimer) tick();
 }
 
@@ -1217,8 +1255,13 @@ async function dailyStart(name) {
     catch (e) { sent = false; toast(e.message); }
   };
   pageShell(
-    h('div', { class: 'game-head' }, h('div', { class: 'letter-tile reveal' }, r.letter),
-      h('div', { class: 'gh-mid' }, h('div', { class: 'gh-top' }, h('span', { class: 'muted small' }, t('dailyTitle', r.n))), h('div', { class: 'timer ltr', id: 'dt' }, ''), h('div', { class: 'bar' }, h('div', { class: 'bar-fill', id: 'db' })))),
+    h('div', { class: 'game-head' }, h('div', { class: 'letter-tile reveal', id: 'd-letter' }, r.letter),
+      h('div', { class: 'gh-mid' }, h('div', { class: 'gh-top' }, h('span', { class: 'muted small' }, t('dailyTitle', r.n)), h('button', { class: 'admin-btn', id: 'd-admin', hidden: !adminCode(), onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { const f = await api('/api/daily/fill', { pid: p.id, secret: p.secret, adminCode: adminCode() }); f.answers.forEach((a, i) => { const inp = document.getElementById('d' + i); if (inp && a) { inp.value = a; inp.dispatchEvent(new Event('input')); } }); toast(t('adminFilled')); }
+        catch (err) { toast(err.message); }
+        e.currentTarget.disabled = false;
+      } }, t('adminFill'))), h('div', { class: 'timer ltr', id: 'dt' }, ''), h('div', { class: 'bar' }, h('div', { class: 'bar-fill', id: 'db' })))),
     h('div', { class: 'answers' }, ...fields),
     h('div', { class: 'sticky-cta' }, h('button', { class: 'btn primary xl', onclick: submit }, t('dailySubmit'))));
   beep(880, 0.2, 'triangle');
@@ -1231,6 +1274,7 @@ async function dailyStart(name) {
     if (left <= 0) { buzz(); submit(); }
   };
   tickD(); dailyTimer = setInterval(tickD, 250);
+  adminTaps(document.getElementById('d-letter'), () => { const b = document.getElementById('d-admin'); if (b) b.hidden = !adminCode(); });
   const f0 = document.getElementById('d0'); if (f0 && matchMedia('(pointer: fine)').matches) f0.focus();
 }
 
@@ -1243,7 +1287,7 @@ function dailyResult(r) {
   const text = t('dailyShare', r.n, r.letter, grid, R.score, R.place, url);
   pageShell(
     h('div', { class: 'daily-score' }, h('div', { class: 'letter-tile' }, r.letter),
-      h('div', null, h('div', { class: 'muted small' }, t('dailyTitle', r.n)), h('div', { class: 'big-score ltr' }, R.score, h('small', null, ' ' + t('pts'))), h('div', { class: 'place' }, t('dailyPlace', R.place, R.players)))),
+      h('div', null, h('div', { class: 'muted small' }, t('dailyTitle', r.n)), h('div', { class: 'big-score ltr' }, R.score, h('small', null, ' ' + t('pts'))), h('div', { class: 'place' }, R.excluded ? t('adminExcluded') : t('dailyPlace', R.place, R.players)))),
     h('div', { class: 'emoji-grid', 'aria-hidden': 'true' }, grid),
     h('section', { class: 'card daily-res' }, h('ul', { class: 'ans-list' }, ...R.cells.map((c, i) => h('li', { class: 'ans-row st-' + (c.ok ? 'ok' : 'zero') },
       h('span', { class: 'who' }, r.categories[i]), h('span', { class: 'what', dir: 'rtl' }, c.a || '—', c.s && !c.ok ? h('small', { class: 'maybe' }, t('maybe', c.s)) : null),

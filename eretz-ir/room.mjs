@@ -3,6 +3,7 @@
 // שגיאות מוחזרות כקודים (למשל 'not_host'); הלקוח מתרגם אותם לשפה שלו.
 
 import { LIMITS, LANGS, defaultSettings, sanitizeSettings, scoreRound, pickLetter } from './game.mjs';
+import { checkAnswer, pickAnswer } from './public/check.mjs';
 
 const COUNTDOWN_MS = 3500;
 const COLLECT_MS = 1500;
@@ -38,6 +39,8 @@ export class Room {
     this.votes = {};
     this.approvals = {};
     this.ready = new Set();
+    this.autofilled = new Set();     // מילוי אדמין בסיבוב הנוכחי
+    this.gameAutofilled = new Set(); // מילוי אדמין במשחק הנוכחי
     this.result = null;
     this.history = [];
     this.timer = null;
@@ -207,6 +210,7 @@ export class Room {
     this.votes = {};
     this.approvals = {};
     this.ready = new Set();
+    this.autofilled = new Set();
     this.result = null;
     this.stoppedBy = null;
     this.phase = 'countdown';
@@ -262,7 +266,8 @@ export class Room {
     const part = this.participants.map((id) => this.players.get(id)).filter(Boolean);
     const ranked = part.length >= 3 && new Set(part.map((p) => p.ip || p.id)).size >= 2;
     this.history.push({ round: this.round, letter: this.letter, totals: this.result.totals, ranked });
-    this.report({ type: 'round', ranked, players: part.filter((p) => p.profile).map((p) => {
+    // מילוי אדמין לא נכנס לטבלאות הציבוריות
+    this.report({ type: 'round', ranked, players: part.filter((p) => p.profile && !this.autofilled.has(p.id)).map((p) => {
       const cells = this.result.cells[p.id] || [];
       return { profile: p.profile, pts: this.result.totals[p.id] || 0, solos: cells.filter((c) => c.status === 'solo').length, perfect: cells.length > 0 && cells.every((c) => c.points > 0) };
     }) });
@@ -271,13 +276,30 @@ export class Room {
     this.broadcast(true);
   }
 
+  /** כלי אדמין (אחרי אימות קוד בשרת): ממלא תשובה נכונה בכל קטגוריה ריקה או שגויה. */
+  autofill(me) {
+    if (this.phase !== 'playing') return { error: 'bad_phase' };
+    if (!this.participants.includes(me.id)) return { error: 'bad_phase' };
+    const cur = this.answers[me.id] || [];
+    const answers = this.categories.map((cat, i) => {
+      const a = String(cur[i] ?? '').trim();
+      if (a && checkAnswer(a, this.letter, cat).status === 'ok') return a;
+      return pickAnswer(this.letter, cat) || a;
+    });
+    this.answers[me.id] = answers;
+    this.autofilled.add(me.id); this.gameAutofilled.add(me.id);
+    this.broadcast();
+    return { answers };
+  }
+
   report(r) { try { this.onReport && this.onReport(r); } catch {} }
 
   reportGame() {
     const all = [...this.players.values()];
     const best = Math.max(0, ...all.map((p) => p.score));
     const ranked = this.history.some((h) => h.ranked);
-    this.report({ type: 'game', ranked, winners: best > 0 ? all.filter((p) => p.score === best && p.profile).map((p) => p.profile) : [], players: all.filter((p) => p.profile).map((p) => p.profile) });
+    const fair = all.filter((p) => p.profile && !this.gameAutofilled.has(p.id));
+    this.report({ type: 'game', ranked, winners: best > 0 ? fair.filter((p) => p.score === best).map((p) => p.profile) : [], players: fair.map((p) => p.profile) });
   }
 
   resetGame() {
@@ -285,7 +307,7 @@ export class Room {
     for (const p of this.players.values()) p.score = 0;
     Object.assign(this, {
       phase: 'lobby', round: 0, roundId: null, letter: null, usedLetters: [], startsAt: 0, endsAt: 0, stoppedBy: null,
-      categories: [], participants: [], answers: {}, votes: {}, approvals: {}, ready: new Set(), result: null, history: [],
+      categories: [], participants: [], answers: {}, votes: {}, approvals: {}, ready: new Set(), autofilled: new Set(), gameAutofilled: new Set(), result: null, history: [],
     });
     for (const [id, p] of this.players) if (!this.isOnline(p)) this.players.delete(id);
     this.ensureHost();

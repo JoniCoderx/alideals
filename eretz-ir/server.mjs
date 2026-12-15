@@ -10,6 +10,7 @@ import { Room, cleanName, metaPayload } from './room.mjs';
 import { renderIndex, robotsTxt, sitemapXml, letterPage, lettersIndex, HE_LETTERS, noDownloadPage, NO_DL_PATH } from './seo.mjs';
 import fsSync from 'node:fs';
 import { Stats, statsApi, memoryStore } from './stats.mjs';
+import { isAdmin } from './admin.mjs';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -124,7 +125,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/healthz') return json(res, 200, { ok: true, rooms: rooms.size });
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
       const body = await readBody(req);
-      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit' }[url.pathname];
+      const sp = { '/api/profile': '/profile', '/api/top': '/top', '/api/daily/start': '/daily/start', '/api/daily/submit': '/daily/submit', '/api/daily/fill': '/daily/fill' }[url.pathname];
+      if (url.pathname === '/api/admin/check') { const okk = await isAdmin(body.code); return json(res, okk ? 200 : 403, { ok: okk }); }
       if (sp) { const [st, data] = await statsApi(stats, sp, body); return json(res, st, data); }
       if (url.pathname === '/api/create') {
         const name = cleanName(body.name);
@@ -146,6 +148,11 @@ const server = http.createServer(async (req, res) => {
         if (!room) return json(res, 404, { error: 'room_not_found' });
         const me = room.auth(body.pid, body.token);
         if (!me) return json(res, 403, { error: 'not_connected' });
+        if (body.type === 'autofill') {
+          if (!(await isAdmin(body.adminCode))) return json(res, 403, { error: 'forbidden' });
+          const r = room.autofill(me);
+          return json(res, r.error ? 400 : 200, r);
+        }
         const err = room.act(me, body);
         if (room.closed) rooms.delete(room.code);
         return json(res, err ? 400 : 200, err ? { error: err } : { ok: true });
