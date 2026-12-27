@@ -1204,9 +1204,8 @@ function pageShell(...kids) {
 let dailyTimer = null;
 async function renderDaily() {
   clearInterval(dailyTimer);
-  pageShell(h('div', { class: 'card center' }, h('span', { class: 'dots' })));
-  const m = await loadMe();
-  if (m && m.daily.played) return dailyStart();
+  // מציירים מיד; אם כבר שיחקת היום – מחליפים לתוצאה כשהפרופיל נטען
+  loadMe().then((m) => { if (m && m.daily.played && location.pathname.replace(/\/$/, '') === '/daily' && document.querySelector('.daily-rules')) dailyStart(); });
   const nameInp = h('input', { class: 'inp big', maxlength: 16, placeholder: t('namePh'), value: lsGet(LS_NAME) || '', dir: 'auto' });
   pageShell(
     h('div', { class: 'daily-hero' }, h('div', { class: 'letter-tile mystery' }, '?'), h('div', null, h('h1', null, t('dailyTitle', dailyN())), h('p', { class: 'muted' }, t('dailyTileSub')))),

@@ -275,7 +275,7 @@ details > summary { cursor: pointer; font-weight: 700; list-style-position: insi
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .set-row .sub-h { margin: 0; }
 .seg { display: inline-flex; background: var(--surface-3); border-radius: 12px; padding: 3px; gap: 3px; }
-.seg-btn { border: 0; background: none; border-radius: 9px; min-height: 38px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--muted); }
+.seg-btn { border: 0; background: none; border-radius: 9px; min-height: 38px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; color: var(--ink-2); }
 .seg-btn.on { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
 .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .preset { border: 1.5px solid var(--line-2); background: var(--surface); border-radius: 16px; padding: 12px 6px; cursor: pointer; font: inherit; display: grid; gap: 2px; justify-items: center; color: var(--ink); transition: border-color .15s, background .15s, transform .08s; }
