@@ -55,6 +55,18 @@ export function renderIndex(html, { origin, lang = 'he', room = null, route = nu
     h = setMeta(h, 'name', 'twitter:description', EN.ogDesc);
   }
 
+  // /daily: המסך הראשון שנשלח הוא כבר מסך האתגר (במקום מסך הבית) – כך הוא מופיע מיד
+  if (route === 'daily' && !en) {
+    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+    const n = Math.round((Date.parse(d) - Date.parse('2026-12-01')) / 86400000) + 1;
+    h = h.replace(/<main class="home">[\s\S]*?<\/main>/, `<header class="topbar"><span class="btn link back-btn">→ לדף הבית</span><span class="spacer"></span></header><main class="page">
+      <div class="daily-hero"><div class="letter-tile mystery">?</div><div><h1>האתגר היומי #${n}</h1><p class="muted">אות אחת לכל הארץ · 90 שניות</p></div></div>
+      <section class="card"><ol class="daily-rules"><li>אות אחת לכל הארץ, מתחלפת כל לילה בחצות.</li><li>8 קטגוריות, 90 שניות, ניסיון אחד ביום.</li><li>כל תשובה נבדקת מול המילון: 10 נקודות לכל תשובה נכונה.</li><li>כל 8 נכונות? +20, ועוד בונוס מהירות.</li></ol>
+      <label class="lbl">השם שלך בטבלה</label><input class="inp big" placeholder="איך קוראים לך?" disabled>
+      <span class="btn primary xl" aria-disabled="true" style="margin-top:14px">🎯 יאללה, מתחילים!</span></section></main>`)
+      .replace('<body class="landing">', '<body>');
+  }
+
   if (route && ROUTES[route] && !en) {
     const R = ROUTES[route];
     h = h.replace(/<title>[^<]*<\/title>/, `<title>${esc(R.title)}</title>`)
